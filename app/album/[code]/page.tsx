@@ -53,7 +53,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
   // Fetch photos
   const { data: photos } = await supabase
     .from("photos")
-    .select("*, profiles:uploader_id(display_name)")
+    .select("id, blob_pathname, blob_url, caption, created_at, uploader_id, profiles:uploader_id(display_name)")
     .eq("album_id", album.id)
     .order("created_at", { ascending: false })
 

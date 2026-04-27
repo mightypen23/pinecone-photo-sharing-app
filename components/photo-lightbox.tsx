@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 interface Photo {
   id: string
   blob_pathname: string
+  blob_url: string
   caption: string | null
   created_at: string
   uploader_id: string
@@ -124,7 +125,7 @@ export function PhotoLightbox({
       <div className="flex-1 flex items-center justify-center p-4 pt-16 pb-20">
         <div className="relative w-full h-full">
           <Image
-            src={`/api/photos/${encodeURIComponent(photo.blob_pathname)}`}
+            src={photo.blob_url}
             alt={photo.caption || "Photo"}
             fill
             className="object-contain"

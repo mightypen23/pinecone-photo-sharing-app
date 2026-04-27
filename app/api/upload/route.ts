@@ -55,9 +55,9 @@ export async function POST(request: NextRequest) {
     const extension = file.name.split(".").pop() || "jpg"
     const filename = `albums/${albumId}/${timestamp}-${Math.random().toString(36).slice(2)}.${extension}`
 
-    // Upload to Vercel Blob (private)
+    // Upload to Vercel Blob (public - accessible via URL)
     const blob = await put(filename, file, {
-      access: "private",
+      access: "public",
     })
 
     // Save photo record to database
@@ -67,6 +67,7 @@ export async function POST(request: NextRequest) {
         album_id: albumId,
         uploader_id: user.id,
         blob_pathname: blob.pathname,
+        blob_url: blob.url,
         caption: caption || null,
       })
       .select("*, profiles:uploader_id(display_name)")

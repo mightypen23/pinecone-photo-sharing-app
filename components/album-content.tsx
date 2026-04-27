@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client"
 interface Photo {
   id: string
   blob_pathname: string
+  blob_url: string
   caption: string | null
   created_at: string
   uploader_id: string
@@ -130,7 +131,7 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
                 className="group relative aspect-square rounded-xl overflow-hidden bg-muted focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
               >
                 <Image
-                  src={`/api/photos/${encodeURIComponent(photo.blob_pathname)}`}
+                  src={photo.blob_url}
                   alt={photo.caption || "Photo"}
                   fill
                   className="object-cover transition-transform duration-300 group-hover:scale-105"

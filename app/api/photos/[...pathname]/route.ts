@@ -1,5 +1,4 @@
 import { type NextRequest, NextResponse } from "next/server"
-import { get } from "@vercel/blob"
 import { createClient } from "@/lib/supabase/server"
 
 export async function GET(
@@ -22,10 +21,10 @@ export async function GET(
       return new NextResponse("Unauthorized", { status: 401 })
     }
 
-    // Get the photo record to verify access
+    // Get the photo record to verify access and get the blob URL
     const { data: photo } = await supabase
       .from("photos")
-      .select("album_id")
+      .select("album_id, blob_url")
       .eq("blob_pathname", pathname)
       .single()
 
@@ -59,34 +58,12 @@ export async function GET(
       }
     }
 
-    // Fetch the blob
-    const result = await get(pathname, {
-      access: "private",
-      ifNoneMatch: request.headers.get("if-none-match") ?? undefined,
-    })
-
-    if (!result) {
-      return new NextResponse("Not found", { status: 404 })
+    // For public blobs, redirect to the blob URL
+    if (photo.blob_url) {
+      return NextResponse.redirect(photo.blob_url)
     }
 
-    // Blob hasn't changed
-    if (result.statusCode === 304) {
-      return new NextResponse(null, {
-        status: 304,
-        headers: {
-          ETag: result.blob.etag,
-          "Cache-Control": "private, no-cache",
-        },
-      })
-    }
-
-    return new NextResponse(result.stream, {
-      headers: {
-        "Content-Type": result.blob.contentType,
-        ETag: result.blob.etag,
-        "Cache-Control": "private, max-age=31536000",
-      },
-    })
+    return new NextResponse("Not found", { status: 404 })
   } catch (error) {
     console.error("Error serving photo:", error)
     return new NextResponse("Internal error", { status: 500 })
