@@ -4,7 +4,7 @@ import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowLeft, Upload, Camera, Share2, ImageIcon, X, Trash2 } from "lucide-react"
+import { ArrowLeft, Upload, Camera, Share2, ImageIcon, Trash2, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { PhotoUploadModal } from "@/components/photo-upload-modal"
@@ -42,6 +42,8 @@ interface AlbumContentProps {
 export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: AlbumContentProps) {
   const [photos, setPhotos] = useState(initialPhotos)
   const [showUploadModal, setShowUploadModal] = useState(false)
+  const [showDeleteModal, setShowDeleteModal] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null)
   const router = useRouter()
 
@@ -67,6 +69,23 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
     return isOwner || photo.uploader_id === userId
   }
 
+  const handleDeleteAlbum = useCallback(async () => {
+    setDeleting(true)
+    const supabase = createClient()
+    
+    const { error } = await supabase
+      .from("albums")
+      .delete()
+      .eq("id", album.id)
+
+    if (error) {
+      setDeleting(false)
+      return
+    }
+
+    router.push("/dashboard")
+  }, [album.id, router])
+
   return (
     <main className="min-h-screen pb-24">
       {/* Header */}
@@ -83,12 +102,23 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
 
             <div className="flex items-center gap-2">
               {isOwner && (
-                <Button asChild variant="ghost" size="sm">
-                  <Link href={`/album/${album.code}/share`}>
-                    <Share2 className="w-4 h-4 mr-2" />
-                    Share
-                  </Link>
-                </Button>
+                <>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href={`/album/${album.code}/share`}>
+                      <Share2 className="w-4 h-4 mr-2" />
+                      Share
+                    </Link>
+                  </Button>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={() => setShowDeleteModal(true)}
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span className="sr-only">Delete Album</span>
+                  </Button>
+                </>
               )}
               <Button onClick={() => setShowUploadModal(true)} size="sm">
                 <Upload className="w-4 h-4 mr-2" />
@@ -181,6 +211,48 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
           onDelete={handleDeletePhoto}
           canDelete={canDeletePhoto}
         />
+      )}
+
+      {/* Delete Album Confirmation Modal */}
+      {showDeleteModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div 
+            className="absolute inset-0 bg-foreground/60 backdrop-blur-sm"
+            onClick={() => !deleting && setShowDeleteModal(false)}
+          />
+          <div className="relative bg-background rounded-2xl shadow-xl max-w-md w-full p-6">
+            <div className="flex flex-col items-center text-center">
+              <div className="w-14 h-14 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
+                <AlertTriangle className="w-7 h-7 text-destructive" />
+              </div>
+              <h3 className="font-serif text-xl font-medium text-foreground mb-2">
+                Delete Album
+              </h3>
+              <p className="text-muted-foreground mb-6">
+                Are you sure you want to delete <span className="font-medium text-foreground">{album.name}</span>? 
+                This will permanently remove all {photos.length} photos and cannot be undone.
+              </p>
+              <div className="flex gap-3 w-full">
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => setShowDeleteModal(false)}
+                  disabled={deleting}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  className="flex-1"
+                  onClick={handleDeleteAlbum}
+                  disabled={deleting}
+                >
+                  {deleting ? "Deleting..." : "Delete Album"}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </main>
   )
