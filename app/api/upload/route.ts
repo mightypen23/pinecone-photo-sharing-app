@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
         blob_url: blob.url,
         caption: caption || null,
       })
-      .select("*, profiles:uploader_id(display_name)")
+      .select("*, profiles!photos_uploader_id_profiles_fkey(display_name)")
       .single()
 
     if (dbError) {
