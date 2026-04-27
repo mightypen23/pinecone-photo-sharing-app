@@ -80,14 +80,14 @@ export function CreateAlbumForm() {
       </Link>
 
       {/* Logo */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10 mb-4">
+      <div className="text-center mb-10">
+        <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary/10 mb-5">
           <Sparkles className="w-7 h-7 text-primary" />
         </div>
-        <h1 className="text-3xl font-light tracking-tight text-foreground">
+        <h1 className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground text-balance">
           Create Album
         </h1>
-        <p className="mt-2 text-muted-foreground font-light">
+        <p className="mt-3 text-muted-foreground text-base leading-relaxed">
           Set up a shared album for your event
         </p>
       </div>
@@ -95,16 +95,18 @@ export function CreateAlbumForm() {
       {/* Form Card */}
       <Card className="border-border/50 shadow-sm">
         <CardHeader className="pb-4">
-          <CardTitle className="text-xl font-medium">Album Details</CardTitle>
-          <CardDescription>
+          <CardTitle className="font-serif text-xl font-normal">Album Details</CardTitle>
+          <CardDescription className="text-sm leading-relaxed">
             Give your album a name and optional description
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <FieldGroup>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <FieldGroup className="gap-5">
               <Field>
-                <FieldLabel htmlFor="name">Album Name</FieldLabel>
+                <FieldLabel htmlFor="name" className="text-sm font-medium text-foreground">
+                  Album Name
+                </FieldLabel>
                 <Input
                   id="name"
                   type="text"
@@ -113,10 +115,13 @@ export function CreateAlbumForm() {
                   onChange={(e) => setName(e.target.value)}
                   required
                   maxLength={100}
+                  className="h-11"
                 />
               </Field>
               <Field>
-                <FieldLabel htmlFor="description">Description (optional)</FieldLabel>
+                <FieldLabel htmlFor="description" className="text-sm font-medium text-foreground">
+                  Description <span className="font-normal text-muted-foreground">(optional)</span>
+                </FieldLabel>
                 <Textarea
                   id="description"
                   placeholder="Share any details about the event..."
@@ -124,6 +129,7 @@ export function CreateAlbumForm() {
                   onChange={(e) => setDescription(e.target.value)}
                   maxLength={500}
                   rows={3}
+                  className="resize-none"
                 />
               </Field>
             </FieldGroup>
@@ -134,7 +140,7 @@ export function CreateAlbumForm() {
 
             <Button 
               type="submit" 
-              className="w-full h-12"
+              className="w-full h-12 text-base font-medium mt-2"
               disabled={loading || !name.trim()}
             >
               {loading ? "Creating album..." : "Create Album"}
