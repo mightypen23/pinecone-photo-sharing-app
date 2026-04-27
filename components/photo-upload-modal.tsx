@@ -10,10 +10,10 @@ import { createClient } from "@/lib/supabase/client"
 interface PhotoUploadModalProps {
   albumId: string
   onClose: () => void
-  onPhotoUploaded: (photo: any) => void
+  onPhotosUploaded: (photos: any[]) => void
 }
 
-export function PhotoUploadModal({ albumId, onClose, onPhotoUploaded }: PhotoUploadModalProps) {
+export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUploadModalProps) {
   const [files, setFiles] = useState<File[]>([])
   const [caption, setCaption] = useState("")
   const [uploading, setUploading] = useState(false)
@@ -52,6 +52,8 @@ export function PhotoUploadModal({ albumId, onClose, onPhotoUploaded }: PhotoUpl
     }
 
     try {
+      const uploadedPhotos: any[] = []
+      
       for (let i = 0; i < files.length; i++) {
         const file = files[i]
         setProgress(Math.round(((i) / files.length) * 100))
@@ -73,14 +75,11 @@ export function PhotoUploadModal({ albumId, onClose, onPhotoUploaded }: PhotoUpl
         }
 
         const photo = await response.json()
-        
-        if (i === files.length - 1) {
-          // Only call onPhotoUploaded for the last photo to trigger a refresh
-          onPhotoUploaded(photo)
-        }
+        uploadedPhotos.push(photo)
       }
 
       setProgress(100)
+      onPhotosUploaded(uploadedPhotos)
       onClose()
     } catch (err: any) {
       setError(err.message || "Failed to upload photos")

@@ -45,8 +45,8 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null)
   const router = useRouter()
 
-  const handlePhotoUploaded = useCallback((newPhoto: Photo) => {
-    setPhotos(prev => [newPhoto, ...prev])
+  const handlePhotosUploaded = useCallback((newPhotos: Photo[]) => {
+    setPhotos(prev => [...newPhotos.reverse(), ...prev])
     setShowUploadModal(false)
   }, [])
 
@@ -167,7 +167,7 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
         <PhotoUploadModal
           albumId={album.id}
           onClose={() => setShowUploadModal(false)}
-          onPhotoUploaded={handlePhotoUploaded}
+          onPhotosUploaded={handlePhotosUploaded}
         />
       )}
 
