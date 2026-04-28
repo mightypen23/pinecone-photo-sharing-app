@@ -1,9 +1,8 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
 import { createClient } from "@/lib/supabase/server"
-import { Plus, Camera, ImageIcon, Users, Crown, LogOut } from "lucide-react"
+import { Plus, Camera, ImageIcon, Users, Crown, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { SignOutButton } from "@/components/sign-out-button"
 
 export default async function DashboardPage() {
@@ -50,20 +49,23 @@ export default async function DashboardPage() {
   const displayName = profile?.display_name || user.email?.split("@")[0] || "User"
 
   return (
-    <main className="min-h-screen">
+    <main className="min-h-screen relative">
+      {/* Texture overlay */}
+      <div className="fixed inset-0 retro-texture pointer-events-none" />
+      
       {/* Header */}
-      <header className="border-b border-border bg-card">
+      <header className="border-b-2 border-border bg-card/80 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
-            <Link href="/dashboard" className="flex items-center gap-2">
-              <div className="w-9 h-9 rounded-full bg-primary/10 flex items-center justify-center">
+            <Link href="/dashboard" className="flex items-center gap-3">
+              <div className="w-10 h-10 border-2 border-primary/30 bg-card flex items-center justify-center" style={{ transform: 'rotate(-2deg)' }}>
                 <Camera className="w-5 h-5 text-primary" />
               </div>
-              <span className="text-xl font-medium">Gather</span>
+              <span className="font-serif text-2xl font-medium italic">Gather</span>
             </Link>
 
             <div className="flex items-center gap-4">
-              <span className="text-sm text-muted-foreground hidden sm:block">
+              <span className="text-sm text-muted-foreground hidden sm:block font-medium">
                 {displayName}
               </span>
               <SignOutButton />
@@ -73,26 +75,31 @@ export default async function DashboardPage() {
       </header>
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-4 py-10 relative z-10">
         {/* Welcome Section */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-light tracking-tight text-foreground">
+        <div className="mb-10 text-center md:text-left">
+          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground italic">
             Welcome back, {displayName}
           </h1>
-          <p className="mt-2 text-muted-foreground">
+          <div className="flex items-center justify-center md:justify-start gap-3 mt-3">
+            <span className="w-8 h-px bg-border" />
+            <Sparkles className="w-4 h-4 text-accent" />
+            <span className="w-8 h-px bg-border" />
+          </div>
+          <p className="mt-4 text-muted-foreground">
             Manage your photo albums and memories
           </p>
         </div>
 
         {/* Quick Actions */}
-        <div className="flex flex-wrap gap-3 mb-10">
-          <Button asChild>
+        <div className="flex flex-wrap gap-4 mb-12">
+          <Button asChild className="h-11 px-6 uppercase tracking-widest text-xs font-medium">
             <Link href="/create">
               <Plus className="w-4 h-4 mr-2" />
               Create Album
             </Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="outline" className="h-11 px-6 uppercase tracking-widest text-xs font-medium border-2">
             <Link href="/join">
               <Users className="w-4 h-4 mr-2" />
               Join Album
@@ -101,88 +108,86 @@ export default async function DashboardPage() {
         </div>
 
         {/* My Albums Section */}
-        <section className="mb-12">
-          <div className="flex items-center gap-3 mb-6">
+        <section className="mb-14">
+          <div className="flex items-center gap-3 mb-8">
             <Crown className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-medium">My Albums</h2>
-            <span className="text-sm text-muted-foreground">
-              ({ownedAlbums?.length || 0})
+            <h2 className="font-serif text-2xl font-medium italic">My Albums</h2>
+            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border">
+              {ownedAlbums?.length || 0}
             </span>
           </div>
 
           {ownedAlbums && ownedAlbums.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {ownedAlbums.map((album) => (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {ownedAlbums.map((album, index) => (
                 <AlbumCard 
                   key={album.id} 
                   album={album} 
                   isOwner={true}
+                  rotation={index % 3 === 0 ? -1 : index % 3 === 1 ? 0.5 : -0.5}
                 />
               ))}
             </div>
           ) : (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <Camera className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="font-medium text-foreground mb-2">
-                  No albums yet
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Create your first album to start collecting memories
-                </p>
-                <Button asChild size="sm">
-                  <Link href="/create">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Create Album
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="bg-card border-2 border-dashed border-border p-12 text-center">
+              <div className="w-16 h-16 border-2 border-primary/30 bg-card flex items-center justify-center mx-auto mb-5" style={{ transform: 'rotate(-3deg)' }}>
+                <Camera className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="font-serif text-xl font-medium text-foreground mb-2 italic">
+                No albums yet
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Create your first album to start collecting memories
+              </p>
+              <Button asChild size="sm" className="uppercase tracking-widest text-xs">
+                <Link href="/create">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Album
+                </Link>
+              </Button>
+            </div>
           )}
         </section>
 
         {/* Joined Albums Section */}
         <section>
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-center gap-3 mb-8">
             <Users className="w-5 h-5 text-primary" />
-            <h2 className="text-xl font-medium">Joined Albums</h2>
-            <span className="text-sm text-muted-foreground">
-              ({joinedAlbums.length})
+            <h2 className="font-serif text-2xl font-medium italic">Joined Albums</h2>
+            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border">
+              {joinedAlbums.length}
             </span>
           </div>
 
           {joinedAlbums.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {joinedAlbums.map((album: any) => (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {joinedAlbums.map((album: any, index: number) => (
                 <AlbumCard 
                   key={album.id} 
                   album={album} 
                   isOwner={false}
+                  rotation={index % 3 === 0 ? 0.5 : index % 3 === 1 ? -1 : 0}
                 />
               ))}
             </div>
           ) : (
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                  <Users className="w-6 h-6 text-primary" />
-                </div>
-                <h3 className="font-medium text-foreground mb-2">
-                  No joined albums
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Enter a code to join an album from an event
-                </p>
-                <Button asChild size="sm" variant="outline">
-                  <Link href="/join">
-                    <Users className="w-4 h-4 mr-2" />
-                    Join Album
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
+            <div className="bg-card border-2 border-dashed border-border p-12 text-center">
+              <div className="w-16 h-16 border-2 border-primary/30 bg-card flex items-center justify-center mx-auto mb-5" style={{ transform: 'rotate(3deg)' }}>
+                <Users className="w-8 h-8 text-primary" />
+              </div>
+              <h3 className="font-serif text-xl font-medium text-foreground mb-2 italic">
+                No joined albums
+              </h3>
+              <p className="text-sm text-muted-foreground mb-6">
+                Enter a code to join an album from an event
+              </p>
+              <Button asChild size="sm" variant="outline" className="uppercase tracking-widest text-xs border-2">
+                <Link href="/join">
+                  <Users className="w-4 h-4 mr-2" />
+                  Join Album
+                </Link>
+              </Button>
+            </div>
           )}
         </section>
       </div>
@@ -201,46 +206,46 @@ interface AlbumCardProps {
     members: { count: number }[]
   }
   isOwner: boolean
+  rotation?: number
 }
 
-function AlbumCard({ album, isOwner }: AlbumCardProps) {
+function AlbumCard({ album, isOwner, rotation = 0 }: AlbumCardProps) {
   const photoCount = album.photos?.[0]?.count || 0
   const memberCount = album.members?.[0]?.count || 0
 
   return (
     <Link href={`/album/${album.code}`}>
-      <Card className="h-full hover:border-primary/30 transition-colors group">
-        <CardHeader className="pb-3">
-          <div className="flex items-start justify-between">
-            <CardTitle className="text-lg font-medium line-clamp-1 group-hover:text-primary transition-colors">
-              {album.name}
-            </CardTitle>
-            {isOwner && (
-              <Crown className="w-4 h-4 text-accent-foreground/50 shrink-0" />
-            )}
-          </div>
-          {album.description && (
-            <CardDescription className="line-clamp-2">
-              {album.description}
-            </CardDescription>
+      <div 
+        className="h-full bg-card border-2 border-border hover:border-primary/50 transition-all duration-300 group polaroid-shadow hover:shadow-xl p-5"
+        style={{ transform: `rotate(${rotation}deg)` }}
+      >
+        <div className="flex items-start justify-between mb-3">
+          <h3 className="font-serif text-lg font-medium line-clamp-1 group-hover:text-primary transition-colors italic">
+            {album.name}
+          </h3>
+          {isOwner && (
+            <Crown className="w-4 h-4 text-accent shrink-0 ml-2" />
           )}
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span className="inline-flex items-center gap-1.5">
-              <ImageIcon className="w-4 h-4" />
-              {photoCount}
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Users className="w-4 h-4" />
-              {memberCount + 1}
-            </span>
-            <span className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
-              {album.code}
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+        </div>
+        {album.description && (
+          <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+            {album.description}
+          </p>
+        )}
+        <div className="flex items-center gap-4 text-sm text-muted-foreground pt-3 border-t border-border">
+          <span className="inline-flex items-center gap-1.5">
+            <ImageIcon className="w-4 h-4" />
+            {photoCount}
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <Users className="w-4 h-4" />
+            {memberCount + 1}
+          </span>
+          <span className="font-mono text-xs bg-secondary px-2 py-1 border border-border ml-auto">
+            {album.code}
+          </span>
+        </div>
+      </div>
     </Link>
   )
 }

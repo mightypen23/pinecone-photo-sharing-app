@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
-import { X, Upload, ImageIcon, Loader2 } from "lucide-react"
+import { X, Upload, Camera, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
@@ -58,7 +58,6 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
         const file = files[i]
         setProgress(Math.round(((i) / files.length) * 100))
 
-        // Upload to Vercel Blob
         const formData = new FormData()
         formData.append("file", file)
         formData.append("albumId", albumId)
@@ -88,17 +87,17 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/50 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-sm">
       <div 
-        className="relative w-full max-w-lg bg-card rounded-2xl shadow-xl border border-border"
+        className="relative w-full max-w-lg bg-card border-2 border-border shadow-xl polaroid-shadow"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-border">
-          <h2 className="text-xl font-medium">Upload Photos</h2>
+        <div className="flex items-center justify-between p-6 border-b-2 border-border">
+          <h2 className="font-serif text-xl font-medium italic">Upload Photos</h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-full hover:bg-muted transition-colors"
+            className="p-2 hover:bg-muted transition-colors"
             disabled={uploading}
           >
             <X className="w-5 h-5" />
@@ -107,11 +106,11 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
 
         {/* Content */}
         <div className="p-6 space-y-6">
-          {/* Drop Zone */}
+          {/* Drop Zone - Polaroid Style */}
           <div
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
-            className="relative border-2 border-dashed border-border rounded-xl p-8 text-center hover:border-primary/50 transition-colors"
+            className="relative border-2 border-dashed border-border p-10 text-center hover:border-primary/50 transition-colors bg-secondary/30"
           >
             <input
               type="file"
@@ -122,8 +121,8 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
               disabled={uploading}
             />
             <div className="flex flex-col items-center">
-              <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <ImageIcon className="w-6 h-6 text-primary" />
+              <div className="w-16 h-16 border-2 border-primary/30 bg-card flex items-center justify-center mb-5" style={{ transform: 'rotate(-3deg)' }}>
+                <Camera className="w-8 h-8 text-primary" />
               </div>
               <p className="text-foreground font-medium mb-1">
                 Drop photos here or click to browse
@@ -134,28 +133,31 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
             </div>
           </div>
 
-          {/* Selected Files */}
+          {/* Selected Files - Polaroid Previews */}
           {files.length > 0 && (
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground uppercase tracking-wide">
                 {files.length} {files.length === 1 ? "photo" : "photos"} selected
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-3">
                 {files.slice(0, 5).map((file, index) => (
                   <div
                     key={index}
-                    className="w-16 h-16 rounded-lg overflow-hidden bg-muted"
+                    className="w-16 h-20 bg-card border-2 border-border p-1 pb-3 polaroid-shadow"
+                    style={{ transform: `rotate(${(index - 2) * 3}deg)` }}
                   >
-                    <img
-                      src={URL.createObjectURL(file)}
-                      alt={`Preview ${index + 1}`}
-                      className="w-full h-full object-cover"
-                    />
+                    <div className="w-full h-full overflow-hidden">
+                      <img
+                        src={URL.createObjectURL(file)}
+                        alt={`Preview ${index + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
                   </div>
                 ))}
                 {files.length > 5 && (
-                  <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center">
-                    <span className="text-sm text-muted-foreground">
+                  <div className="w-16 h-20 bg-card border-2 border-border p-1 flex items-center justify-center">
+                    <span className="text-sm text-muted-foreground font-medium">
                       +{files.length - 5}
                     </span>
                   </div>
@@ -167,7 +169,9 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
           {/* Caption */}
           {files.length === 1 && (
             <Field>
-              <FieldLabel htmlFor="caption">Caption (optional)</FieldLabel>
+              <FieldLabel htmlFor="caption" className="text-sm font-medium uppercase tracking-wide">
+                Caption <span className="font-normal text-muted-foreground normal-case">(optional)</span>
+              </FieldLabel>
               <Input
                 id="caption"
                 type="text"
@@ -176,19 +180,20 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
                 onChange={(e) => setCaption(e.target.value)}
                 disabled={uploading}
                 maxLength={200}
+                className="border-2 border-border"
               />
             </Field>
           )}
 
           {/* Error */}
           {error && (
-            <p className="text-sm text-destructive text-center">{error}</p>
+            <p className="text-sm text-destructive text-center py-2 bg-destructive/5 border border-destructive/20">{error}</p>
           )}
 
           {/* Progress */}
           {uploading && (
             <div className="space-y-2">
-              <div className="h-2 bg-muted rounded-full overflow-hidden">
+              <div className="h-2 bg-secondary border border-border overflow-hidden">
                 <div 
                   className="h-full bg-primary transition-all duration-300"
                   style={{ width: `${progress}%` }}
@@ -202,13 +207,14 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-3 p-6 border-t border-border">
-          <Button variant="outline" onClick={onClose} disabled={uploading}>
+        <div className="flex justify-end gap-4 p-6 border-t-2 border-border">
+          <Button variant="outline" onClick={onClose} disabled={uploading} className="uppercase tracking-wider text-xs border-2">
             Cancel
           </Button>
           <Button 
             onClick={handleUpload} 
             disabled={files.length === 0 || uploading}
+            className="uppercase tracking-wider text-xs"
           >
             {uploading ? (
               <>
