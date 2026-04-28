@@ -77,18 +77,18 @@ export function ShareAlbumContent({ album }: ShareAlbumContentProps) {
           )}
         </CardHeader>
         <CardContent className="space-y-6">
-          {/* QR Code */}
-          <div className="flex flex-col items-center py-6 px-4 bg-card rounded-xl border border-border">
+          {/* QR Code - solid black on white for maximum scanner compatibility */}
+          <div className="flex flex-col items-center py-6 px-4 bg-white rounded-xl border border-border">
             <QRCodeSVG 
               value={albumUrl}
-              size={180}
-              level="M"
-              bgColor="transparent"
-              fgColor="currentColor"
-              className="text-foreground"
+              size={220}
+              level="H"
+              bgColor="#ffffff"
+              fgColor="#000000"
+              includeMargin={true}
             />
             <p className="mt-4 text-sm text-muted-foreground">
-              Scan to join the album
+              Scan with any camera or QR app
             </p>
           </div>
 

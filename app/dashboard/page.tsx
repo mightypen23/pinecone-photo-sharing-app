@@ -2,7 +2,7 @@ import { redirect } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import { createClient } from "@/lib/supabase/server"
-import { Plus, Camera, ImageIcon, Users, Crown, Bookmark } from "lucide-react"
+import { Plus, Camera, ImageIcon, Users, BookOpen, Bookmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SignOutButton } from "@/components/sign-out-button"
 
@@ -180,7 +180,7 @@ export default async function DashboardPage() {
         {/* My Albums Section */}
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-8">
-            <Crown className="w-5 h-5 text-[var(--goldenrod)]" />
+            <BookOpen className="w-5 h-5 text-[var(--goldenrod)]" />
             <h2 className="font-serif text-2xl font-medium italic">My Albums</h2>
             <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border rounded">
               {ownedAlbums?.length || 0}
@@ -311,7 +311,7 @@ function AlbumCard({ album, isOwner, rotation = 0, colorIndex = 0 }: AlbumCardPr
             {album.name}
           </h3>
           {isOwner && (
-            <Crown className="w-4 h-4 text-[var(--goldenrod)] shrink-0 ml-2" />
+            <BookOpen className="w-4 h-4 text-[var(--goldenrod)] shrink-0 ml-2" />
           )}
         </div>
         {album.description && (
