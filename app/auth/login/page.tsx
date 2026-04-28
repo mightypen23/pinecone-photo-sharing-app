@@ -92,8 +92,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col lg:flex-row bg-background relative">
-      {/* LEFT SIDE — Form */}
-      <section className="flex-1 flex flex-col justify-center px-6 py-12 lg:px-16 lg:py-20 relative">
+      {/* LEFT SIDE — Form (wider) */}
+      <section className="lg:basis-[62%] lg:flex-grow-0 lg:flex-shrink-0 flex-1 flex flex-col justify-center px-6 py-12 lg:px-20 lg:py-20 relative">
         {/* Subtle confetti accent on form side */}
         <div className="absolute inset-0 confetti-bg opacity-15 pointer-events-none" />
         
@@ -140,8 +140,8 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* RIGHT SIDE — Image with gradient mask */}
-      <section className="hidden lg:block lg:flex-1 relative overflow-hidden">
+      {/* RIGHT SIDE — Image with gradient mask (narrower) */}
+      <section className="hidden lg:block lg:basis-[38%] lg:flex-grow-0 lg:flex-shrink-0 relative overflow-hidden">
         {/* Background image */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -149,8 +149,8 @@ export default function LoginPage() {
         />
         {/* Gradient color mask */}
         <div className="absolute inset-0 bg-gradient-to-br from-[var(--coral)]/40 via-[var(--rose)]/30 to-[var(--teal)]/40" />
-        {/* Soft fade-to-form blend on the left edge */}
-        <div className="absolute inset-y-0 left-0 w-32 bg-gradient-to-r from-background to-transparent" />
+        {/* Wider, softer fade-to-form blend on the left edge */}
+        <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-background via-background/40 to-transparent" />
 
         {/* Quote overlay */}
         <div className="absolute inset-0 flex items-end p-12 z-10">
