@@ -92,17 +92,15 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col items-center justify-center px-4 py-16 relative overflow-hidden">
-      {/* Background image with color overlay */}
+      {/* Background image */}
       <div 
         className="fixed inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: 'url(/images/login-bg.jpg)' }}
       />
-      {/* Warm color mask overlay */}
-      <div className="fixed inset-0 bg-gradient-to-br from-[var(--rose)]/60 via-[var(--coral)]/50 to-[var(--goldenrod)]/60" />
-      {/* Background readability layer */}
-      <div className="fixed inset-0 bg-background/80" />
-      <div className="fixed inset-0 confetti-bg opacity-20 pointer-events-none" />
-      <div className="fixed inset-0 retro-texture pointer-events-none" />
+      {/* Subtle warm color tint */}
+      <div className="fixed inset-0 bg-gradient-to-br from-[var(--rose)]/25 via-transparent to-[var(--goldenrod)]/25" />
+      {/* Light readability layer */}
+      <div className="fixed inset-0 bg-background/45 pointer-events-none" />
       
       <div className="w-full max-w-md relative z-10">
         {/* Back Link */}

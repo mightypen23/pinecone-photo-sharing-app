@@ -13,16 +13,15 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen flex flex-col relative overflow-hidden">
-      {/* Background image with color overlay */}
+      {/* Background image */}
       <div 
         className="fixed inset-0 bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: 'url(/images/gathering-bg.jpg)' }}
       />
-      {/* Warm color mask overlay */}
-      <div className="fixed inset-0 bg-gradient-to-br from-[var(--coral)]/70 via-[var(--goldenrod)]/50 to-[var(--teal)]/60" />
-      {/* Additional darkening for readability */}
-      <div className="fixed inset-0 bg-background/75" />
-      <div className="fixed inset-0 confetti-bg opacity-20" />
+      {/* Subtle warm color tint */}
+      <div className="fixed inset-0 bg-gradient-to-br from-[var(--coral)]/25 via-transparent to-[var(--teal)]/25" />
+      {/* Light readability layer */}
+      <div className="fixed inset-0 bg-background/40" />
       
       {/* Hero Section */}
       <div className="flex-1 flex flex-col items-center justify-center px-4 py-16 relative z-10">
