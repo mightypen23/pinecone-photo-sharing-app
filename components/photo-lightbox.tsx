@@ -4,6 +4,7 @@ import { useEffect, useCallback } from "react"
 import Image from "next/image"
 import { X, ChevronLeft, ChevronRight, Trash2, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { PhotoActions } from "@/components/photo-actions"
 
 interface Photo {
   id: string
@@ -15,6 +16,9 @@ interface Photo {
   profiles: {
     display_name: string | null
   } | null
+  likes_count: number
+  is_liked: boolean
+  is_favorited: boolean
 }
 
 interface PhotoLightboxProps {
@@ -24,6 +28,8 @@ interface PhotoLightboxProps {
   onNavigate: (index: number) => void
   onDelete: (photoId: string) => void
   canDelete: (photo: Photo) => boolean
+  userId: string
+  onPhotoUpdate: (photoId: string, update: { is_liked: boolean; is_favorited: boolean; likes_count: number }) => void
 }
 
 export function PhotoLightbox({
@@ -33,6 +39,8 @@ export function PhotoLightbox({
   onNavigate,
   onDelete,
   canDelete,
+  userId,
+  onPhotoUpdate,
 }: PhotoLightboxProps) {
   const photo = photos[currentIndex]
   const hasPrev = currentIndex > 0
@@ -122,7 +130,7 @@ export function PhotoLightbox({
       </header>
 
       {/* Image */}
-      <div className="flex-1 flex items-center justify-center p-4 pt-16 pb-20">
+      <div className="flex-1 flex items-center justify-center p-4 pt-16 pb-24">
         <div className="relative w-full h-full">
           <Image
             src={photo.blob_url}
@@ -154,13 +162,25 @@ export function PhotoLightbox({
       )}
 
       {/* Footer */}
-      <footer className="absolute bottom-0 left-0 right-0 p-4 text-center">
-        {photo.caption && (
-          <p className="text-primary-foreground/90 mb-2">{photo.caption}</p>
-        )}
-        <p className="text-sm text-primary-foreground/50">
-          {currentIndex + 1} of {photos.length}
-        </p>
+      <footer className="absolute bottom-0 left-0 right-0 p-4">
+        <div className="max-w-2xl mx-auto flex flex-col items-center gap-3">
+          {photo.caption && (
+            <p className="text-primary-foreground/90 text-center">{photo.caption}</p>
+          )}
+          <PhotoActions
+            key={photo.id}
+            photoId={photo.id}
+            userId={userId}
+            initialLiked={photo.is_liked}
+            initialFavorited={photo.is_favorited}
+            initialLikesCount={photo.likes_count}
+            variant="inline"
+            onUpdate={(data) => onPhotoUpdate(photo.id, data)}
+          />
+          <p className="text-sm text-primary-foreground/50">
+            {currentIndex + 1} of {photos.length}
+          </p>
+        </div>
       </footer>
     </div>
   )

@@ -12,7 +12,7 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
-  // First, check if the album exists (this bypasses RLS for SELECT on the code column)
+  // First, check if the album exists
   const { data: album, error } = await supabase
     .from("albums")
     .select("*")
@@ -57,10 +57,48 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
     .eq("album_id", album.id)
     .order("created_at", { ascending: false })
 
+  const photoIds = (photos || []).map(p => p.id)
+
+  // Fetch all likes for these photos
+  const { data: allLikes } = photoIds.length > 0 
+    ? await supabase
+        .from("photo_likes")
+        .select("photo_id, user_id")
+        .in("photo_id", photoIds)
+    : { data: [] }
+
+  // Fetch user's favorites
+  const { data: userFavorites } = photoIds.length > 0
+    ? await supabase
+        .from("photo_favorites")
+        .select("photo_id")
+        .eq("user_id", user.id)
+        .in("photo_id", photoIds)
+    : { data: [] }
+
+  const favoritedSet = new Set((userFavorites || []).map(f => f.photo_id))
+  
+  // Build like counts and user-liked map
+  const likeCounts: Record<string, number> = {}
+  const likedByUser = new Set<string>()
+  ;(allLikes || []).forEach(like => {
+    likeCounts[like.photo_id] = (likeCounts[like.photo_id] || 0) + 1
+    if (like.user_id === user.id) {
+      likedByUser.add(like.photo_id)
+    }
+  })
+
+  const enrichedPhotos = (photos || []).map(photo => ({
+    ...photo,
+    likes_count: likeCounts[photo.id] || 0,
+    is_liked: likedByUser.has(photo.id),
+    is_favorited: favoritedSet.has(photo.id),
+  }))
+
   return (
     <AlbumContent 
       album={album} 
-      photos={photos || []} 
+      photos={enrichedPhotos} 
       isOwner={isOwner}
       userId={user.id}
     />

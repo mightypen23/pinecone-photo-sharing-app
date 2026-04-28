@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation"
 import Link from "next/link"
+import Image from "next/image"
 import { createClient } from "@/lib/supabase/server"
-import { Plus, Camera, ImageIcon, Users, Crown, Sparkles } from "lucide-react"
+import { Plus, Camera, ImageIcon, Users, Crown, Bookmark } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { SignOutButton } from "@/components/sign-out-button"
 
@@ -45,6 +46,27 @@ export default async function DashboardPage() {
     .order("joined_at", { ascending: false })
 
   const joinedAlbums = memberAlbums?.map(m => m.album).filter(Boolean) || []
+
+  // Fetch user's favorite photos
+  const { data: favoritePhotos } = await supabase
+    .from("photo_favorites")
+    .select(`
+      created_at,
+      photo:photos(
+        id,
+        blob_url,
+        caption,
+        album_id,
+        album:albums(code, name)
+      )
+    `)
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(12)
+
+  const favorites = (favoritePhotos || [])
+    .map((f: any) => f.photo)
+    .filter(Boolean)
 
   const displayName = profile?.display_name || user.email?.split("@")[0] || "User"
 
@@ -108,12 +130,59 @@ export default async function DashboardPage() {
           </Button>
         </div>
 
+        {/* Favorites Section */}
+        {favorites.length > 0 && (
+          <section className="mb-14">
+            <div className="flex items-center gap-3 mb-8">
+              <Bookmark className="w-5 h-5 text-[var(--goldenrod)] fill-[var(--goldenrod)]" />
+              <h2 className="font-serif text-2xl font-medium italic">Favorite Pictures</h2>
+              <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border rounded">
+                {favorites.length}
+              </span>
+            </div>
+            <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-4">
+              {favorites.map((photo: any, index: number) => (
+                <Link
+                  key={photo.id}
+                  href={`/album/${photo.album?.code}`}
+                  className="group relative bg-card border-2 border-border p-1.5 polaroid-shadow hover:shadow-xl transition-all duration-300 rounded-lg hover:-translate-y-1"
+                  style={{ 
+                    transform: `rotate(${(index % 3 - 1) * 1.5}deg)`,
+                    borderBottomColor: 'var(--goldenrod)',
+                    borderBottomWidth: '3px'
+                  }}
+                >
+                  <div className="relative aspect-square overflow-hidden bg-muted rounded">
+                    <Image
+                      src={photo.blob_url}
+                      alt={photo.caption || "Favorite photo"}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 768px) 33vw, (max-width: 1024px) 25vw, 16vw"
+                    />
+                    <div className="absolute top-1.5 right-1.5">
+                      <div className="w-6 h-6 rounded-full bg-[var(--goldenrod)] flex items-center justify-center shadow-md">
+                        <Bookmark className="w-3 h-3 fill-white text-white" />
+                      </div>
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-foreground/80 to-transparent p-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-[10px] text-white font-medium truncate block">
+                        {photo.album?.name}
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* My Albums Section */}
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-8">
-            <Crown className="w-5 h-5 text-primary" />
+            <Crown className="w-5 h-5 text-[var(--goldenrod)]" />
             <h2 className="font-serif text-2xl font-medium italic">My Albums</h2>
-            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border">
+            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border rounded">
               {ownedAlbums?.length || 0}
             </span>
           </div>
@@ -154,9 +223,9 @@ export default async function DashboardPage() {
         {/* Joined Albums Section */}
         <section>
           <div className="flex items-center gap-3 mb-8">
-            <Users className="w-5 h-5 text-primary" />
+            <Users className="w-5 h-5 text-[var(--teal)]" />
             <h2 className="font-serif text-2xl font-medium italic">Joined Albums</h2>
-            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border">
+            <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border rounded">
               {joinedAlbums.length}
             </span>
           </div>

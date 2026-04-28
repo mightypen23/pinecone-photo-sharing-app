@@ -4,10 +4,11 @@ import { useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
-import { ArrowLeft, Upload, Camera, Share2, ImageIcon, Trash2, AlertTriangle, Sparkles } from "lucide-react"
+import { ArrowLeft, Upload, Camera, Share2, ImageIcon, Trash2, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { PhotoUploadModal } from "@/components/photo-upload-modal"
 import { PhotoLightbox } from "@/components/photo-lightbox"
+import { PhotoActions } from "@/components/photo-actions"
 import { createClient } from "@/lib/supabase/client"
 
 interface Photo {
@@ -20,6 +21,9 @@ interface Photo {
   profiles: {
     display_name: string | null
   } | null
+  likes_count: number
+  is_liked: boolean
+  is_favorited: boolean
 }
 
 interface Album {
@@ -46,8 +50,14 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null)
   const router = useRouter()
 
-  const handlePhotosUploaded = useCallback((newPhotos: Photo[]) => {
-    setPhotos(prev => [...newPhotos.reverse(), ...prev])
+  const handlePhotosUploaded = useCallback((newPhotos: any[]) => {
+    const enriched = newPhotos.map(p => ({
+      ...p,
+      likes_count: 0,
+      is_liked: false,
+      is_favorited: false,
+    }))
+    setPhotos(prev => [...enriched.reverse(), ...prev])
     setShowUploadModal(false)
   }, [])
 
@@ -62,6 +72,12 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
       setPhotos(prev => prev.filter(p => p.id !== photoId))
       setSelectedPhotoIndex(null)
     }
+  }, [])
+
+  const handlePhotoUpdate = useCallback((photoId: string, update: { is_liked: boolean; is_favorited: boolean; likes_count: number }) => {
+    setPhotos(prev => prev.map(p => 
+      p.id === photoId ? { ...p, ...update } : p
+    ))
   }, [])
 
   const canDeletePhoto = (photo: Photo) => {
@@ -166,32 +182,44 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
               const colors = ['var(--coral)', 'var(--teal)', 'var(--goldenrod)', 'var(--rose)', 'var(--lavender)']
               const borderColor = colors[index % colors.length]
               return (
-                <button
+                <div
                   key={photo.id}
-                  onClick={() => setSelectedPhotoIndex(index)}
-                  className="group relative bg-card border-2 border-border p-2 pb-8 polaroid-shadow hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg hover:-translate-y-1"
+                  className="group relative bg-card border-2 border-border p-2 pb-8 polaroid-shadow hover:shadow-xl transition-all duration-300 rounded-lg hover:-translate-y-1"
                   style={{ 
                     transform: `rotate(${(index % 5 - 2) * 1.5}deg)`,
                     borderBottomColor: borderColor,
                     borderBottomWidth: '4px'
                   }}
                 >
-                  <div className="relative aspect-square overflow-hidden bg-muted rounded">
-                    <Image
-                      src={photo.blob_url}
-                      alt={photo.caption || "Photo"}
-                      fill
-                      className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                    />
-                  </div>
-                  {/* Polaroid caption area */}
-                  <div className="absolute bottom-2 left-2 right-2 text-center">
-                    <span className="text-xs text-muted-foreground font-mono truncate block">
-                      {photo.profiles?.display_name || "Guest"}
-                    </span>
-                  </div>
-                </button>
+                  <PhotoActions
+                    photoId={photo.id}
+                    userId={userId}
+                    initialLiked={photo.is_liked}
+                    initialFavorited={photo.is_favorited}
+                    initialLikesCount={photo.likes_count}
+                    onUpdate={(data) => handlePhotoUpdate(photo.id, data)}
+                  />
+                  <button
+                    onClick={() => setSelectedPhotoIndex(index)}
+                    className="block w-full focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-muted rounded">
+                      <Image
+                        src={photo.blob_url}
+                        alt={photo.caption || "Photo"}
+                        fill
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      />
+                    </div>
+                    {/* Polaroid caption area */}
+                    <div className="absolute bottom-2 left-2 right-2 text-center">
+                      <span className="text-xs text-muted-foreground font-mono truncate block">
+                        {photo.profiles?.display_name || "Guest"}
+                      </span>
+                    </div>
+                  </button>
+                </div>
               )
             })}
           </div>
@@ -234,6 +262,8 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
           onNavigate={setSelectedPhotoIndex}
           onDelete={handleDeletePhoto}
           canDelete={canDeletePhoto}
+          userId={userId}
+          onPhotoUpdate={handlePhotoUpdate}
         />
       )}
 
