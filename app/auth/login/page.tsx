@@ -92,8 +92,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex flex-col lg:flex-row bg-background relative">
-      {/* LEFT SIDE — Form (wider) */}
-      <section className="lg:basis-[62%] lg:flex-grow-0 lg:flex-shrink-0 flex-1 flex flex-col justify-center px-6 py-12 lg:px-20 lg:py-20 relative">
+      {/* LEFT SIDE — Form (narrower) */}
+      <section className="lg:basis-[40%] lg:flex-grow-0 lg:flex-shrink-0 flex-1 flex flex-col justify-center px-6 py-12 lg:px-14 lg:py-20 relative">
         {/* Subtle confetti accent on form side */}
         <div className="absolute inset-0 confetti-bg opacity-15 pointer-events-none" />
         
@@ -140,8 +140,8 @@ export default function LoginPage() {
         </div>
       </section>
 
-      {/* RIGHT SIDE — Image with gradient mask (narrower) */}
-      <section className="hidden lg:block lg:basis-[38%] lg:flex-grow-0 lg:flex-shrink-0 relative overflow-hidden">
+      {/* RIGHT SIDE — Image with gradient mask (wider, dominant) */}
+      <section className="hidden lg:block lg:basis-[60%] lg:flex-grow-0 lg:flex-shrink-0 relative overflow-hidden">
         {/* Background image */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
