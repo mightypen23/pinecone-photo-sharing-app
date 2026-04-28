@@ -29,6 +29,7 @@ interface PhotoLightboxProps {
   onDelete: (photoId: string) => void
   canDelete: (photo: Photo) => boolean
   userId: string
+  ownerId?: string
   onPhotoUpdate: (photoId: string, update: { is_liked: boolean; is_favorited: boolean; likes_count: number }) => void
 }
 
@@ -40,6 +41,7 @@ export function PhotoLightbox({
   onDelete,
   canDelete,
   userId,
+  ownerId,
   onPhotoUpdate,
 }: PhotoLightboxProps) {
   const photo = photos[currentIndex]
@@ -97,11 +99,16 @@ export function PhotoLightbox({
     <div className="fixed inset-0 z-50 bg-foreground/95 flex flex-col">
       {/* Header */}
       <header className="absolute top-0 left-0 right-0 z-10 flex items-center justify-between p-4">
-        <div className="flex items-center gap-3 text-primary-foreground/80">
+        <div className="flex items-center gap-2 text-primary-foreground/80">
           <User className="w-4 h-4" />
           <span className="text-sm">
-            {photo.profiles?.display_name || "Unknown"}
+            {photo.profiles?.display_name || "Guest"}
           </span>
+          {ownerId && photo.uploader_id === ownerId && (
+            <span className="inline-flex items-center text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm bg-[var(--goldenrod)] text-white">
+              Host
+            </span>
+          )}
           <span className="text-primary-foreground/50">•</span>
           <span className="text-sm text-primary-foreground/60">
             {formatDate(photo.created_at)}

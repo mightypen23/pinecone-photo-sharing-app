@@ -213,10 +213,15 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
                       />
                     </div>
                     {/* Polaroid caption area */}
-                    <div className="absolute bottom-2 left-2 right-2 text-center">
-                      <span className="text-xs text-muted-foreground font-mono truncate block">
+                    <div className="absolute bottom-2 left-2 right-2 flex items-center justify-center gap-1.5">
+                      <span className="text-xs text-muted-foreground font-mono truncate">
                         {photo.profiles?.display_name || "Guest"}
                       </span>
+                      {photo.uploader_id === album.owner_id && (
+                        <span className="inline-flex items-center text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-sm bg-[var(--goldenrod)] text-white shrink-0">
+                          Host
+                        </span>
+                      )}
                     </div>
                   </button>
                 </div>
@@ -263,6 +268,7 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
           onDelete={handleDeletePhoto}
           canDelete={canDeletePhoto}
           userId={userId}
+          ownerId={album.owner_id}
           onPhotoUpdate={handlePhotoUpdate}
         />
       )}
