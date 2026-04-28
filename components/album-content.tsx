@@ -86,8 +86,9 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
   }, [album.id, router])
 
   return (
-    <main className="min-h-screen pb-24 relative">
-      {/* Texture overlay */}
+    <main className="min-h-screen pb-24 relative overflow-hidden">
+      {/* Colorful confetti background */}
+      <div className="fixed inset-0 confetti-bg opacity-25 pointer-events-none" />
       <div className="fixed inset-0 retro-texture pointer-events-none" />
       
       {/* Header */}
@@ -122,7 +123,7 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
                   </Button>
                 </>
               )}
-              <Button onClick={() => setShowUploadModal(true)} size="sm" className="uppercase tracking-wider text-xs">
+              <Button onClick={() => setShowUploadModal(true)} size="sm" className="uppercase tracking-wider text-xs bg-gradient-to-r from-[var(--coral)] to-[var(--rose)] hover:opacity-90 border-0">
                 <Upload className="w-4 h-4 mr-2" />
                 Upload
               </Button>
@@ -137,10 +138,10 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
           <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground text-balance italic">
             {album.name}
           </h1>
-          <div className="flex items-center justify-center gap-3 mt-3">
-            <span className="w-8 h-px bg-border" />
-            <Sparkles className="w-4 h-4 text-accent" />
-            <span className="w-8 h-px bg-border" />
+          <div className="flex items-center justify-center gap-2 mt-3">
+            <span className="w-6 h-1 rounded-full bg-[var(--coral)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--goldenrod)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--teal)]" />
           </div>
           {album.description && (
             <p className="mt-4 text-muted-foreground max-w-xl mx-auto">
@@ -161,35 +162,45 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
         {/* Photos Grid - Polaroid Style */}
         {photos.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-            {photos.map((photo, index) => (
-              <button
-                key={photo.id}
-                onClick={() => setSelectedPhotoIndex(index)}
-                className="group relative bg-card border-2 border-border p-2 pb-8 polaroid-shadow hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-                style={{ transform: `rotate(${(index % 5 - 2) * 1.5}deg)` }}
-              >
-                <div className="relative aspect-square overflow-hidden bg-muted">
-                  <Image
-                    src={photo.blob_url}
-                    alt={photo.caption || "Photo"}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                  />
-                </div>
-                {/* Polaroid caption area */}
-                <div className="absolute bottom-2 left-2 right-2 text-center">
-                  <span className="text-xs text-muted-foreground font-mono truncate block">
-                    {photo.profiles?.display_name || "Guest"}
-                  </span>
-                </div>
-              </button>
-            ))}
+            {photos.map((photo, index) => {
+              const colors = ['var(--coral)', 'var(--teal)', 'var(--goldenrod)', 'var(--rose)', 'var(--lavender)']
+              const borderColor = colors[index % colors.length]
+              return (
+                <button
+                  key={photo.id}
+                  onClick={() => setSelectedPhotoIndex(index)}
+                  className="group relative bg-card border-2 border-border p-2 pb-8 polaroid-shadow hover:shadow-xl transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 rounded-lg hover:-translate-y-1"
+                  style={{ 
+                    transform: `rotate(${(index % 5 - 2) * 1.5}deg)`,
+                    borderBottomColor: borderColor,
+                    borderBottomWidth: '4px'
+                  }}
+                >
+                  <div className="relative aspect-square overflow-hidden bg-muted rounded">
+                    <Image
+                      src={photo.blob_url}
+                      alt={photo.caption || "Photo"}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                  </div>
+                  {/* Polaroid caption area */}
+                  <div className="absolute bottom-2 left-2 right-2 text-center">
+                    <span className="text-xs text-muted-foreground font-mono truncate block">
+                      {photo.profiles?.display_name || "Guest"}
+                    </span>
+                  </div>
+                </button>
+              )
+            })}
           </div>
         ) : (
-          <div className="bg-card border-2 border-dashed border-border p-16 text-center polaroid-shadow" style={{ transform: 'rotate(-0.5deg)' }}>
-            <div className="w-20 h-20 border-2 border-primary/30 bg-card flex items-center justify-center mx-auto mb-6" style={{ transform: 'rotate(3deg)' }}>
-              <Camera className="w-10 h-10 text-primary" />
+          <div className="bg-card border-2 border-dashed border-border p-16 text-center polaroid-shadow rounded-xl" style={{ transform: 'rotate(-0.5deg)' }}>
+            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[var(--coral)] via-[var(--goldenrod)] to-[var(--teal)] flex items-center justify-center mx-auto mb-6 shadow-lg">
+              <div className="w-16 h-16 rounded-full bg-card flex items-center justify-center">
+                <Camera className="w-8 h-8 text-[var(--coral)]" />
+              </div>
             </div>
             <h3 className="font-serif text-2xl font-medium text-foreground mb-3 italic">
               No photos yet
@@ -197,7 +208,7 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
             <p className="text-muted-foreground mb-8 max-w-sm mx-auto">
               Be the first to upload a photo and start collecting memories from this event.
             </p>
-            <Button onClick={() => setShowUploadModal(true)} className="uppercase tracking-widest text-xs">
+            <Button onClick={() => setShowUploadModal(true)} className="uppercase tracking-widest text-xs bg-gradient-to-r from-[var(--coral)] to-[var(--rose)] hover:opacity-90 border-0">
               <Upload className="w-4 h-4 mr-2" />
               Upload First Photo
             </Button>

@@ -49,17 +49,18 @@ export default async function DashboardPage() {
   const displayName = profile?.display_name || user.email?.split("@")[0] || "User"
 
   return (
-    <main className="min-h-screen relative">
-      {/* Texture overlay */}
+    <main className="min-h-screen relative overflow-hidden">
+      {/* Colorful confetti background */}
+      <div className="fixed inset-0 confetti-bg opacity-30 pointer-events-none" />
       <div className="fixed inset-0 retro-texture pointer-events-none" />
       
       {/* Header */}
-      <header className="border-b-2 border-border bg-card/80 backdrop-blur-sm sticky top-0 z-40">
+      <header className="border-b-2 border-border bg-card/90 backdrop-blur-sm sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link href="/dashboard" className="flex items-center gap-3">
-              <div className="w-10 h-10 border-2 border-primary/30 bg-card flex items-center justify-center" style={{ transform: 'rotate(-2deg)' }}>
-                <Camera className="w-5 h-5 text-primary" />
+              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--coral)] to-[var(--goldenrod)] flex items-center justify-center shadow-md">
+                <Camera className="w-5 h-5 text-white" />
               </div>
               <span className="font-serif text-2xl font-medium italic">Gather</span>
             </Link>
@@ -79,12 +80,12 @@ export default async function DashboardPage() {
         {/* Welcome Section */}
         <div className="mb-10 text-center md:text-left">
           <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground italic">
-            Welcome back, {displayName}
+            Welcome back, <span className="text-[var(--coral)]">{displayName}</span>
           </h1>
-          <div className="flex items-center justify-center md:justify-start gap-3 mt-3">
-            <span className="w-8 h-px bg-border" />
-            <Sparkles className="w-4 h-4 text-accent" />
-            <span className="w-8 h-px bg-border" />
+          <div className="flex items-center justify-center md:justify-start gap-2 mt-3">
+            <span className="w-6 h-1 rounded-full bg-[var(--coral)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--goldenrod)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--teal)]" />
           </div>
           <p className="mt-4 text-muted-foreground">
             Manage your photo albums and memories
@@ -93,13 +94,13 @@ export default async function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="flex flex-wrap gap-4 mb-12">
-          <Button asChild className="h-11 px-6 uppercase tracking-widest text-xs font-medium">
+          <Button asChild className="h-11 px-6 uppercase tracking-widest text-xs font-medium bg-gradient-to-r from-[var(--coral)] to-[var(--rose)] hover:opacity-90 border-0">
             <Link href="/create">
               <Plus className="w-4 h-4 mr-2" />
               Create Album
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-11 px-6 uppercase tracking-widest text-xs font-medium border-2">
+          <Button asChild variant="outline" className="h-11 px-6 uppercase tracking-widest text-xs font-medium border-2 hover:border-[var(--teal)] hover:text-[var(--teal)]">
             <Link href="/join">
               <Users className="w-4 h-4 mr-2" />
               Join Album
@@ -125,6 +126,7 @@ export default async function DashboardPage() {
                   album={album} 
                   isOwner={true}
                   rotation={index % 3 === 0 ? -1 : index % 3 === 1 ? 0.5 : -0.5}
+                  colorIndex={index}
                 />
               ))}
             </div>
@@ -167,6 +169,7 @@ export default async function DashboardPage() {
                   album={album} 
                   isOwner={false}
                   rotation={index % 3 === 0 ? 0.5 : index % 3 === 1 ? -1 : 0}
+                  colorIndex={index + 2}
                 />
               ))}
             </div>
@@ -207,24 +210,39 @@ interface AlbumCardProps {
   }
   isOwner: boolean
   rotation?: number
+  colorIndex?: number
 }
 
-function AlbumCard({ album, isOwner, rotation = 0 }: AlbumCardProps) {
+const cardColors = [
+  { border: 'var(--coral)', bg: 'var(--coral)' },
+  { border: 'var(--teal)', bg: 'var(--teal)' },
+  { border: 'var(--goldenrod)', bg: 'var(--goldenrod)' },
+  { border: 'var(--rose)', bg: 'var(--rose)' },
+  { border: 'var(--lavender)', bg: 'var(--lavender)' },
+]
+
+function AlbumCard({ album, isOwner, rotation = 0, colorIndex = 0 }: AlbumCardProps) {
   const photoCount = album.photos?.[0]?.count || 0
   const memberCount = album.members?.[0]?.count || 0
+  const color = cardColors[colorIndex % cardColors.length]
 
   return (
     <Link href={`/album/${album.code}`}>
       <div 
-        className="h-full bg-card border-2 border-border hover:border-primary/50 transition-all duration-300 group polaroid-shadow hover:shadow-xl p-5"
-        style={{ transform: `rotate(${rotation}deg)` }}
+        className="h-full bg-card border-2 border-border hover:shadow-xl transition-all duration-300 group polaroid-shadow rounded-xl p-5 relative overflow-hidden hover:-translate-y-1"
+        style={{ 
+          transform: `rotate(${rotation}deg)`,
+          borderLeftWidth: '4px',
+          borderLeftColor: color.border
+        }}
       >
-        <div className="flex items-start justify-between mb-3">
+        <div className="absolute top-0 right-0 w-16 h-16 -mr-8 -mt-8 rounded-full opacity-20" style={{ backgroundColor: color.bg }} />
+        <div className="flex items-start justify-between mb-3 relative">
           <h3 className="font-serif text-lg font-medium line-clamp-1 group-hover:text-primary transition-colors italic">
             {album.name}
           </h3>
           {isOwner && (
-            <Crown className="w-4 h-4 text-accent shrink-0 ml-2" />
+            <Crown className="w-4 h-4 text-[var(--goldenrod)] shrink-0 ml-2" />
           )}
         </div>
         {album.description && (
@@ -241,7 +259,7 @@ function AlbumCard({ album, isOwner, rotation = 0 }: AlbumCardProps) {
             <Users className="w-4 h-4" />
             {memberCount + 1}
           </span>
-          <span className="font-mono text-xs bg-secondary px-2 py-1 border border-border ml-auto">
+          <span className="font-mono text-xs px-2 py-1 rounded ml-auto" style={{ backgroundColor: `color-mix(in oklch, ${color.bg} 15%, transparent)` }}>
             {album.code}
           </span>
         </div>
