@@ -114,14 +114,14 @@ export function PhotoActions({
         <button
           onClick={handleLike}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-2 rounded-full transition-all",
-            "bg-card/80 backdrop-blur-sm border border-border hover:border-[var(--coral)]",
-            liked && "border-[var(--coral)] text-[var(--coral)]"
+            "inline-flex items-center gap-1.5 px-3 py-2 rounded-full transition-all font-medium",
+            "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50",
+            liked && "bg-orangered text-white border-orangered"
           )}
           aria-label={liked ? "Unlike" : "Like"}
         >
           <Heart 
-            className={cn("w-4 h-4 transition-all", liked && "fill-[var(--coral)] text-[var(--coral)]")} 
+            className={cn("w-4 h-4 transition-all", liked && "fill-white")} 
           />
           <span className="text-xs font-medium">{likesCount}</span>
         </button>
@@ -129,13 +129,13 @@ export function PhotoActions({
           onClick={handleFavorite}
           className={cn(
             "inline-flex items-center justify-center w-9 h-9 rounded-full transition-all",
-            "bg-card/80 backdrop-blur-sm border border-border hover:border-[var(--goldenrod)]",
-            favorited && "border-[var(--goldenrod)] text-[var(--goldenrod)]"
+            "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50",
+            favorited && "bg-[#ffa500] text-white border-[#ffa500]"
           )}
           aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
         >
           <Bookmark 
-            className={cn("w-4 h-4 transition-all", favorited && "fill-[var(--goldenrod)] text-[var(--goldenrod)]")} 
+            className={cn("w-4 h-4 transition-all", favorited && "fill-white")} 
           />
         </button>
       </div>
@@ -148,38 +148,38 @@ export function PhotoActions({
       <button
         onClick={handleFavorite}
         className={cn(
-          "inline-flex items-center justify-center w-9 h-9 rounded-full transition-all shadow-md",
-          "bg-card/95 backdrop-blur-sm hover:scale-110",
-          favorited && "bg-[var(--goldenrod)]"
+          "inline-flex items-center justify-center w-9 h-9 rounded-full transition-all shadow-lg hover:scale-110",
+          "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100",
+          favorited && "bg-[#ffa500] text-white border-[#ffa500]"
         )}
         aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
       >
         <Bookmark 
           className={cn(
             "w-4 h-4 transition-all", 
-            favorited ? "fill-white text-white" : "text-foreground"
+            favorited ? "fill-white" : ""
           )} 
         />
       </button>
       <button
         onClick={handleLike}
         className={cn(
-          "inline-flex items-center gap-1 justify-center min-w-9 h-9 px-2 rounded-full transition-all shadow-md",
-          "bg-card/95 backdrop-blur-sm hover:scale-110",
-          liked && "bg-[var(--coral)]"
+          "inline-flex items-center gap-1 justify-center min-w-9 h-9 px-2 rounded-full transition-all shadow-lg hover:scale-110",
+          "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100",
+          liked && "bg-orangered text-white border-orangered"
         )}
         aria-label={liked ? "Unlike" : "Like"}
       >
         <Heart 
           className={cn(
             "w-4 h-4 transition-all", 
-            liked ? "fill-white text-white" : "text-foreground"
+            liked ? "fill-white" : ""
           )} 
         />
         {likesCount > 0 && (
           <span className={cn(
             "text-xs font-semibold",
-            liked ? "text-white" : "text-foreground"
+            liked ? "text-white" : "text-gray-700"
           )}>
             {likesCount}
           </span>
