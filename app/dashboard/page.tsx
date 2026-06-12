@@ -72,19 +72,19 @@ export default async function DashboardPage() {
 
   return (
     <main className="min-h-screen relative overflow-hidden">
-      {/* Colorful confetti background */}
-      <div className="fixed inset-0 confetti-bg opacity-30 pointer-events-none" />
-      <div className="fixed inset-0 retro-texture pointer-events-none" />
-      
       {/* Header */}
-      <header className="border-b-2 border-border bg-card/90 backdrop-blur-sm sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 py-4">
+      <header className="border-b border-border bg-white sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link href="/dashboard" className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--coral)] to-[var(--goldenrod)] flex items-center justify-center shadow-md">
-                <Camera className="w-5 h-5 text-white" />
-              </div>
-              <span className="font-serif text-2xl font-medium italic">Gather</span>
+              <Image 
+                src="/images/logo.png" 
+                alt="pineone" 
+                width={40} 
+                height={40}
+                className="drop-shadow-sm"
+              />
+              <span className="font-serif text-lg font-medium text-foreground hidden sm:inline">pineone</span>
             </Link>
 
             <div className="flex items-center gap-4">
@@ -101,13 +101,13 @@ export default async function DashboardPage() {
       <div className="max-w-6xl mx-auto px-4 py-10 relative z-10">
         {/* Welcome Section */}
         <div className="mb-10 text-center md:text-left">
-          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground italic">
-            Welcome back, <span className="text-[var(--coral)]">{displayName}</span>
+          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground">
+            Welcome back, <span className="text-[var(--teal)]">{displayName}</span>
           </h1>
           <div className="flex items-center justify-center md:justify-start gap-2 mt-3">
-            <span className="w-6 h-1 rounded-full bg-[var(--coral)]" />
-            <span className="w-6 h-1 rounded-full bg-[var(--goldenrod)]" />
             <span className="w-6 h-1 rounded-full bg-[var(--teal)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--sage)]" />
+            <span className="w-6 h-1 rounded-full bg-[var(--tan)]" />
           </div>
           <p className="mt-4 text-muted-foreground">
             Manage your photo albums and memories
@@ -116,13 +116,13 @@ export default async function DashboardPage() {
 
         {/* Quick Actions */}
         <div className="flex flex-wrap gap-4 mb-12">
-          <Button asChild className="h-11 px-6 uppercase tracking-widest text-xs font-medium bg-gradient-to-r from-[var(--coral)] to-[var(--rose)] hover:opacity-90 border-0">
+          <Button asChild className="h-11 px-6 uppercase tracking-widest text-xs font-medium bg-[var(--teal)] hover:bg-[var(--teal-dark)] text-white border-0">
             <Link href="/create">
               <Plus className="w-4 h-4 mr-2" />
               Create Album
             </Link>
           </Button>
-          <Button asChild variant="outline" className="h-11 px-6 uppercase tracking-widest text-xs font-medium border-2 hover:border-[var(--teal)] hover:text-[var(--teal)]">
+          <Button asChild variant="outline" className="h-11 px-6 uppercase tracking-widest text-xs font-medium border-2 border-[var(--sage)] hover:bg-[var(--sage)]/5 text-[var(--sage)]">
             <Link href="/join">
               <Users className="w-4 h-4 mr-2" />
               Join Album
@@ -180,8 +180,8 @@ export default async function DashboardPage() {
         {/* My Albums Section */}
         <section className="mb-14">
           <div className="flex items-center gap-3 mb-8">
-            <BookOpen className="w-5 h-5 text-[var(--goldenrod)]" />
-            <h2 className="font-serif text-2xl font-medium italic">My Albums</h2>
+            <BookOpen className="w-5 h-5 text-[var(--teal)]" />
+            <h2 className="font-serif text-2xl font-medium">My Albums</h2>
             <span className="text-sm text-muted-foreground bg-secondary px-2 py-0.5 border border-border rounded">
               {ownedAlbums?.length || 0}
             </span>
@@ -283,11 +283,11 @@ interface AlbumCardProps {
 }
 
 const cardColors = [
-  { border: 'var(--coral)', bg: 'var(--coral)' },
   { border: 'var(--teal)', bg: 'var(--teal)' },
-  { border: 'var(--goldenrod)', bg: 'var(--goldenrod)' },
-  { border: 'var(--rose)', bg: 'var(--rose)' },
-  { border: 'var(--lavender)', bg: 'var(--lavender)' },
+  { border: 'var(--sage)', bg: 'var(--sage)' },
+  { border: 'var(--tan)', bg: 'var(--tan)' },
+  { border: 'var(--green)', bg: 'var(--green)' },
+  { border: 'var(--teal-dark)', bg: 'var(--teal-dark)' },
 ]
 
 function AlbumCard({ album, isOwner, rotation = 0, colorIndex = 0 }: AlbumCardProps) {
@@ -311,7 +311,7 @@ function AlbumCard({ album, isOwner, rotation = 0, colorIndex = 0 }: AlbumCardPr
             {album.name}
           </h3>
           {isOwner && (
-            <BookOpen className="w-4 h-4 text-[var(--goldenrod)] shrink-0 ml-2" />
+            <BookOpen className="w-4 h-4 text-[var(--teal)] shrink-0 ml-2" />
           )}
         </div>
         {album.description && (
