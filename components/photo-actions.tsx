@@ -164,7 +164,7 @@ export function PhotoActions({
       <button
         onClick={handleLike}
         className={cn(
-          "inline-flex items-center gap-1 justify-center min-w-9 h-9 px-2 rounded-full transition-all shadow-lg hover:scale-110",
+          "inline-flex items-center gap-1 justify-center min-w-9 h-9 px-2 rounded-full transition-all shadow-lg",
           "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100",
           liked && "bg-orangered text-white border-orangered"
         )}
