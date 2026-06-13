@@ -21,8 +21,8 @@ export default async function HomePage() {
           <div className="mb-12">
             <div className="flex justify-center mb-8">
               <Image 
-                src="/images/logo.png" 
-                alt="pineone" 
+                src="/images/logo-placeholder.png" 
+                alt="Pinecone" 
                 width={180} 
                 height={180}
                 className="drop-shadow-lg"
@@ -102,7 +102,7 @@ export default async function HomePage() {
 
       {/* Footer */}
       <footer className="py-8 text-center text-sm text-muted-foreground border-t border-border relative z-10">
-        <p className="font-serif">pineone — Gather moments, share memories, cherish forever.</p>
+        <p className="font-serif">Pinecone — Gather moments, share memories, cherish forever.</p>
       </footer>
     </main>
   )

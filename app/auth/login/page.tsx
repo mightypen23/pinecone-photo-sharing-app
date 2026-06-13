@@ -110,8 +110,8 @@ export default function LoginPage() {
           {/* Logo */}
           <div className="flex justify-center mb-8">
             <Image 
-              src="/images/logo.png" 
-              alt="pineone" 
+              src="/images/logo-placeholder.png" 
+              alt="Pinecone" 
               width={120} 
               height={120}
             />

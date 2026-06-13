@@ -78,13 +78,13 @@ export default async function DashboardPage() {
           <div className="flex items-center justify-between">
             <Link href="/dashboard" className="flex items-center gap-3">
               <Image 
-                src="/images/logo.png" 
-                alt="pineone" 
+                src="/images/logo-placeholder.png" 
+                alt="Pinecone" 
                 width={40} 
                 height={40}
                 className="drop-shadow-sm"
               />
-              <span className="font-serif text-lg font-medium text-foreground hidden sm:inline">pineone</span>
+              <span className="font-serif text-lg font-medium text-foreground hidden sm:inline">Pinecone</span>
             </Link>
 
             <div className="flex items-center gap-4">
