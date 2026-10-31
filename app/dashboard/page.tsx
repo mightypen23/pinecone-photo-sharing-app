@@ -71,14 +71,14 @@ export default async function DashboardPage() {
   const displayName = profile?.display_name || user.email?.split("@")[0] || "User"
 
   return (
-    <main className="min-h-screen relative overflow-hidden">
+    <main className="min-h-screen relative overflow-hidden bg-[url('/images/gathering-bg.jpg')] bg-cover bg-fixed bg-center before:absolute before:inset-0 before:bg-background/90 before:content-['']">
       {/* Header */}
-      <header className="border-b border-border bg-white sticky top-0 z-40">
+      <header className="border-b border-border bg-background/85 sticky top-0 z-40 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 py-3">
           <div className="flex items-center justify-between">
             <Link href="/dashboard" className="flex items-center gap-3">
               <Image 
-                src="/images/logo.png" 
+                src="/icon.svg" 
                 alt="pineone" 
                 width={40} 
                 height={40}
@@ -98,10 +98,10 @@ export default async function DashboardPage() {
       </header>
 
       {/* Content */}
-      <div className="max-w-6xl mx-auto px-4 py-10 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 py-12 relative z-10">
         {/* Welcome Section */}
         <div className="mb-10 text-center md:text-left">
-          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground">
+          <h1 className="font-serif text-4xl md:text-6xl font-medium tracking-tight text-foreground">
             Welcome back, <span className="text-[var(--teal)]">{displayName}</span>
           </h1>
           <div className="flex items-center justify-center md:justify-start gap-2 mt-3">
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
           </div>
 
           {ownedAlbums && ownedAlbums.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {ownedAlbums.map((album, index) => (
                 <AlbumCard 
                   key={album.id} 
@@ -231,7 +231,7 @@ export default async function DashboardPage() {
           </div>
 
           {joinedAlbums.length > 0 ? (
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {joinedAlbums.map((album: any, index: number) => (
                 <AlbumCard 
                   key={album.id} 

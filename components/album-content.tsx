@@ -102,13 +102,11 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
   }, [album.id, router])
 
   return (
-    <main className="min-h-screen pb-24 relative overflow-hidden">
-      {/* Colorful confetti background */}
-      <div className="fixed inset-0 confetti-bg opacity-25 pointer-events-none" />
-      <div className="fixed inset-0 retro-texture pointer-events-none" />
+    <main className="min-h-screen pb-24 relative overflow-hidden bg-[url('/images/gathering-bg.jpg')] bg-cover bg-fixed bg-center before:absolute before:inset-0 before:bg-background/90 before:content-['']">
+      <div className="fixed -right-24 top-24 size-72 rounded-full bg-accent/15 blur-3xl animate-drift pointer-events-none" />
       
       {/* Header */}
-      <header className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 border-b-2 border-border">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-border">
         <div className="max-w-6xl mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <Link 
@@ -177,14 +175,14 @@ export function AlbumContent({ album, photos: initialPhotos, isOwner, userId }: 
 
         {/* Photos Grid - Polaroid Style */}
         {photos.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
             {photos.map((photo, index) => {
               const colors = ['var(--coral)', 'var(--teal)', 'var(--goldenrod)', 'var(--rose)', 'var(--lavender)']
               const borderColor = colors[index % colors.length]
               return (
                 <div
                   key={photo.id}
-                  className="group relative bg-card border-2 border-border p-2 pb-8 polaroid-shadow hover:shadow-xl transition-all duration-300 rounded-lg hover:-translate-y-1"
+                  className="group relative bg-card border border-border p-1.5 pb-7 photo-card hover:-translate-y-1 transition-all duration-300 rounded-xl"
                   style={{ 
                     transform: `rotate(${(index % 5 - 2) * 1.5}deg)`,
                     borderBottomColor: borderColor,

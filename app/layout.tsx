@@ -15,8 +15,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-  title: 'Gather - Share Your Moments Together',
-  description: 'Create shared photo albums for your special events. Weddings, holidays, celebrations - collect memories from everyone who was there.',
+  title: 'Gather — Every angle of the day',
+  description: 'A calmer way to collect every photo from the people who made your event memorable.',
   generator: 'v0.app',
   icons: {
     icon: [
