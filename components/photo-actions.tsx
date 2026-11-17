@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
-import { Heart, Bookmark } from "lucide-react"
+import React, { useState, useTransition } from "react"
+import { Heart } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 
@@ -9,7 +9,7 @@ interface PhotoActionsProps {
   photoId: string
   userId: string
   initialLiked: boolean
-  initialFavorited: boolean
+  initialFavorited?: boolean
   initialLikesCount: number
   variant?: "overlay" | "inline"
   onUpdate?: (data: { is_liked: boolean; is_favorited: boolean; likes_count: number }) => void
@@ -19,13 +19,12 @@ export function PhotoActions({
   photoId,
   userId,
   initialLiked,
-  initialFavorited,
+  initialFavorited = false,
   initialLikesCount,
-  variant = "overlay",
+  variant = "inline",
   onUpdate,
 }: PhotoActionsProps) {
   const [liked, setLiked] = useState(initialLiked)
-  const [favorited, setFavorited] = useState(initialFavorited)
   const [likesCount, setLikesCount] = useState(initialLikesCount)
   const [, startTransition] = useTransition()
 
@@ -39,7 +38,7 @@ export function PhotoActions({
     // Optimistic update
     setLiked(newLiked)
     setLikesCount(newCount)
-    onUpdate?.({ is_liked: newLiked, is_favorited: favorited, likes_count: newCount })
+    onUpdate?.({ is_liked: newLiked, is_favorited: initialFavorited, likes_count: newCount })
 
     startTransition(async () => {
       const supabase = createClient()
@@ -50,10 +49,10 @@ export function PhotoActions({
           .insert({ photo_id: photoId, user_id: userId })
         
         if (error) {
-          // Revert on error
+          // Revert
           setLiked(false)
           setLikesCount(likesCount)
-          onUpdate?.({ is_liked: false, is_favorited: favorited, likes_count: likesCount })
+          onUpdate?.({ is_liked: false, is_favorited: initialFavorited, likes_count: likesCount })
         }
       } else {
         const { error } = await supabase
@@ -65,44 +64,7 @@ export function PhotoActions({
         if (error) {
           setLiked(true)
           setLikesCount(likesCount)
-          onUpdate?.({ is_liked: true, is_favorited: favorited, likes_count: likesCount })
-        }
-      }
-    })
-  }
-
-  const handleFavorite = async (e: React.MouseEvent) => {
-    e.stopPropagation()
-    e.preventDefault()
-    
-    const newFavorited = !favorited
-    
-    // Optimistic update
-    setFavorited(newFavorited)
-    onUpdate?.({ is_liked: liked, is_favorited: newFavorited, likes_count: likesCount })
-
-    startTransition(async () => {
-      const supabase = createClient()
-      
-      if (newFavorited) {
-        const { error } = await supabase
-          .from("photo_favorites")
-          .insert({ photo_id: photoId, user_id: userId })
-        
-        if (error) {
-          setFavorited(false)
-          onUpdate?.({ is_liked: liked, is_favorited: false, likes_count: likesCount })
-        }
-      } else {
-        const { error } = await supabase
-          .from("photo_favorites")
-          .delete()
-          .eq("photo_id", photoId)
-          .eq("user_id", userId)
-        
-        if (error) {
-          setFavorited(true)
-          onUpdate?.({ is_liked: liked, is_favorited: true, likes_count: likesCount })
+          onUpdate?.({ is_liked: true, is_favorited: initialFavorited, likes_count: likesCount })
         }
       }
     })
@@ -110,80 +72,37 @@ export function PhotoActions({
 
   if (variant === "inline") {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-3">
         <button
           onClick={handleLike}
           className={cn(
-            "inline-flex items-center gap-1.5 px-3 py-2 rounded-full transition-all font-medium",
-            "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50",
-            liked && "bg-orangered text-white border-orangered"
+            "flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium transition-all",
+            liked
+              ? "bg-[#f95c4b]/20 text-[#f95c4b] border border-[#f95c4b]/40"
+              : "bg-white/10 text-white/80 hover:bg-white/20 border border-white/15"
           )}
-          aria-label={liked ? "Unlike" : "Like"}
         >
-          <Heart 
-            className={cn("w-4 h-4 transition-all", liked && "fill-white")} 
-          />
-          <span className="text-xs font-medium">{likesCount}</span>
-        </button>
-        <button
-          onClick={handleFavorite}
-          className={cn(
-            "inline-flex items-center justify-center w-9 h-9 rounded-full transition-all",
-            "bg-white border border-gray-200 text-gray-700 hover:bg-gray-50",
-            favorited && "bg-[#ffa500] text-white border-[#ffa500]"
-          )}
-          aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
-        >
-          <Bookmark 
-            className={cn("w-4 h-4 transition-all", favorited && "fill-white")} 
-          />
+          <Heart className={cn("w-4 h-4 transition-transform active:scale-125", liked && "fill-[#f95c4b] text-[#f95c4b]")} />
+          <span>{likesCount}</span>
         </button>
       </div>
     )
   }
 
-  // Overlay variant - on photo cards
+  // Overlay variant (subtle like indicator)
   return (
-    <div className="absolute top-3 right-3 flex flex-col gap-2 z-10">
-      <button
-        onClick={handleFavorite}
-        className={cn(
-          "inline-flex items-center justify-center w-9 h-9 rounded-full transition-all shadow-lg hover:scale-110",
-          "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100",
-          favorited && "bg-[#ffa500] text-white border-[#ffa500]"
-        )}
-        aria-label={favorited ? "Remove from favorites" : "Add to favorites"}
-      >
-        <Bookmark 
-          className={cn(
-            "w-4 h-4 transition-all", 
-            favorited ? "fill-white" : ""
-          )} 
-        />
-      </button>
+    <div className="absolute top-2 right-2 z-20 flex items-center opacity-90 group-hover:opacity-100 transition-opacity">
       <button
         onClick={handleLike}
         className={cn(
-          "inline-flex items-center gap-1 justify-center min-w-9 h-9 px-2 rounded-full transition-all shadow-lg",
-          "bg-white border border-gray-200 text-gray-700 hover:bg-gray-100",
-          liked && "bg-orangered text-white border-orangered"
+          "flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono font-medium backdrop-blur-md transition-all shadow-xs",
+          liked
+            ? "bg-black/80 text-[#f95c4b] border border-[#f95c4b]/40"
+            : "bg-black/60 hover:bg-black/80 text-white/90 border border-white/15"
         )}
-        aria-label={liked ? "Unlike" : "Like"}
       >
-        <Heart 
-          className={cn(
-            "w-4 h-4 transition-all", 
-            liked ? "fill-white" : ""
-          )} 
-        />
-        {likesCount > 0 && (
-          <span className={cn(
-            "text-xs font-semibold",
-            liked ? "text-white" : "text-gray-700"
-          )}>
-            {likesCount}
-          </span>
-        )}
+        <Heart className={cn("w-3.5 h-3.5 transition-transform active:scale-125", liked && "fill-[#f95c4b] text-[#f95c4b]")} />
+        {likesCount > 0 && <span>{likesCount}</span>}
       </button>
     </div>
   )

@@ -1,10 +1,8 @@
 "use client"
 
-import { useState, useCallback } from "react"
-import { X, Upload, Camera, Loader2 } from "lucide-react"
+import React, { useState, useCallback, useRef } from "react"
+import { X, Upload, Loader2, ImagePlus } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Field, FieldLabel } from "@/components/ui/field"
 import { createClient } from "@/lib/supabase/client"
 
 interface PhotoUploadModalProps {
@@ -19,11 +17,16 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState("")
   const [progress, setProgress] = useState(0)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleFileSelect = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFiles = Array.from(e.target.files || [])
     const imageFiles = selectedFiles.filter(file => file.type.startsWith("image/"))
-    setFiles(imageFiles)
+    if (imageFiles.length === 0 && selectedFiles.length > 0) {
+      setError("Please select valid image files (JPG, PNG, WEBP, HEIC)")
+      return
+    }
+    setFiles(prev => [...prev, ...imageFiles])
     setError("")
   }, [])
 
@@ -31,9 +34,17 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
     e.preventDefault()
     const droppedFiles = Array.from(e.dataTransfer.files)
     const imageFiles = droppedFiles.filter(file => file.type.startsWith("image/"))
-    setFiles(imageFiles)
+    if (imageFiles.length === 0 && droppedFiles.length > 0) {
+      setError("Please drop valid image files")
+      return
+    }
+    setFiles(prev => [...prev, ...imageFiles])
     setError("")
   }, [])
+
+  const removeFile = (indexToRemove: number) => {
+    setFiles(prev => prev.filter((_, idx) => idx !== indexToRemove))
+  }
 
   const handleUpload = async () => {
     if (files.length === 0) return
@@ -61,7 +72,7 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
         const formData = new FormData()
         formData.append("file", file)
         formData.append("albumId", albumId)
-        formData.append("caption", i === 0 ? caption : "")
+        formData.append("caption", i === 0 ? caption.trim() : "")
 
         const response = await fetch("/api/upload", {
           method: "POST",
@@ -79,7 +90,6 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
 
       setProgress(100)
       onPhotosUploaded(uploadedPhotos)
-      onClose()
     } catch (err: any) {
       setError(err.message || "Failed to upload photos")
       setUploading(false)
@@ -87,17 +97,20 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-foreground/60 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
       <div 
-        className="relative w-full max-w-lg bg-card border-2 border-border shadow-xl polaroid-shadow"
+        className="relative w-full max-w-lg bg-white border border-[#e5dfd3] shadow-2xl rounded-3xl overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b-2 border-border">
-          <h2 className="font-serif text-xl font-medium italic">Upload Photos</h2>
+        <div className="flex items-center justify-between p-6 border-b border-[#f5f1eb]">
+          <div>
+            <h2 className="font-serif text-2xl font-medium text-[#141414]">Add Photos to Vault</h2>
+            <p className="text-xs text-[#6e675e] mt-0.5">Original quality preserved • Instant live sharing</p>
+          </div>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-muted transition-colors"
+            className="p-2 rounded-xl text-[#6e675e] hover:text-[#141414] hover:bg-[#faf9f5] transition-colors"
             disabled={uploading}
           >
             <X className="w-5 h-5" />
@@ -105,116 +118,136 @@ export function PhotoUploadModal({ albumId, onClose, onPhotosUploaded }: PhotoUp
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-6">
-          {/* Drop Zone - Polaroid Style */}
+        <div className="p-6 space-y-6 overflow-y-auto flex-1">
+          {/* Drop Zone */}
           <div
             onDrop={handleDrop}
             onDragOver={(e) => e.preventDefault()}
-            className="relative border-2 border-dashed border-border p-10 text-center hover:border-primary/50 transition-colors bg-secondary/30"
+            onClick={() => fileInputRef.current?.click()}
+            className="relative border-2 border-dashed border-[#e5dfd3] hover:border-[#f95c4b] p-8 text-center rounded-2xl cursor-pointer bg-[#faf9f5] hover:bg-[#f5f1eb] transition-all group"
           >
             <input
+              ref={fileInputRef}
               type="file"
               accept="image/*"
               multiple
               onChange={handleFileSelect}
-              className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              className="hidden"
               disabled={uploading}
             />
             <div className="flex flex-col items-center">
-              <div className="w-16 h-16 border-2 border-primary/30 bg-card flex items-center justify-center mb-5" style={{ transform: 'rotate(-3deg)' }}>
-                <Camera className="w-8 h-8 text-primary" />
+              <div className="w-14 h-14 rounded-2xl bg-white border border-[#e5dfd3] flex items-center justify-center mb-3 group-hover:scale-105 transition-transform shadow-2xs">
+                <ImagePlus className="w-7 h-7 text-[#f95c4b]" />
               </div>
-              <p className="text-foreground font-medium mb-1">
-                Drop photos here or click to browse
+              <p className="text-sm font-semibold text-[#141414]">
+                Click to browse or drop photos here
               </p>
-              <p className="text-sm text-muted-foreground">
-                Supports JPG, PNG, WEBP
+              <p className="text-xs text-[#6e675e] mt-1">
+                Supports multiple JPG, PNG, WEBP • Full uncompressed resolution
               </p>
             </div>
           </div>
 
-          {/* Selected Files - Polaroid Previews */}
+          {/* Selected File Previews */}
           {files.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm text-muted-foreground uppercase tracking-wide">
-                {files.length} {files.length === 1 ? "photo" : "photos"} selected
-              </p>
-              <div className="flex flex-wrap gap-3">
-                {files.slice(0, 5).map((file, index) => (
-                  <div
-                    key={index}
-                    className="w-16 h-20 bg-card border-2 border-border p-1 pb-3 polaroid-shadow"
-                    style={{ transform: `rotate(${(index - 2) * 3}deg)` }}
-                  >
-                    <div className="w-full h-full overflow-hidden">
-                      <img
-                        src={URL.createObjectURL(file)}
-                        alt={`Preview ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono font-medium text-[#6e675e] uppercase tracking-wider">
+                  {files.length} {files.length === 1 ? "Photo" : "Photos"} Selected
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setFiles([])}
+                  className="text-xs text-[#e03828] hover:underline"
+                  disabled={uploading}
+                >
+                  Clear all
+                </button>
+              </div>
+
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2 max-h-44 overflow-y-auto p-1 bg-[#faf9f5] rounded-xl border border-[#e5dfd3]">
+                {files.map((file, idx) => (
+                  <div key={idx} className="relative aspect-square rounded-lg overflow-hidden border border-[#e5dfd3] group bg-white">
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt={`Preview ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    {!uploading && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          removeFile(idx)
+                        }}
+                        className="absolute top-1 right-1 p-1 bg-black/60 rounded-full text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        title="Remove photo"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
                   </div>
                 ))}
-                {files.length > 5 && (
-                  <div className="w-16 h-20 bg-card border-2 border-border p-1 flex items-center justify-center">
-                    <span className="text-sm text-muted-foreground font-medium">
-                      +{files.length - 5}
-                    </span>
-                  </div>
-                )}
               </div>
             </div>
           )}
 
-          {/* Caption */}
+          {/* Caption (if single photo) */}
           {files.length === 1 && (
-            <Field>
-              <FieldLabel htmlFor="caption" className="text-sm font-medium uppercase tracking-wide">
-                Caption <span className="font-normal text-muted-foreground normal-case">(optional)</span>
-              </FieldLabel>
-              <Input
+            <div className="space-y-1.5">
+              <label htmlFor="caption" className="text-xs font-mono uppercase tracking-wider text-[#6e675e] font-semibold">
+                Photo Caption <span className="text-[#a0998f] normal-case font-normal">(optional)</span>
+              </label>
+              <input
                 id="caption"
                 type="text"
-                placeholder="Add a caption..."
+                placeholder="Add a story, note, or quote..."
                 value={caption}
                 onChange={(e) => setCaption(e.target.value)}
                 disabled={uploading}
                 maxLength={200}
-                className="border-2 border-border"
+                className="w-full h-11 px-3.5 rounded-xl border border-[#e5dfd3] text-sm text-[#141414] placeholder:text-[#a0998f] focus:outline-none focus:border-[#f95c4b]"
               />
-            </Field>
+            </div>
           )}
 
-          {/* Error */}
+          {/* Error notice */}
           {error && (
-            <p className="text-sm text-destructive text-center py-2 bg-destructive/5 border border-destructive/20">{error}</p>
+            <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-xl">
+              {error}
+            </p>
           )}
 
-          {/* Progress */}
+          {/* Progress Bar */}
           {uploading && (
             <div className="space-y-2">
-              <div className="h-2 bg-secondary border border-border overflow-hidden">
+              <div className="h-2 bg-[#f5f1eb] rounded-full overflow-hidden">
                 <div 
-                  className="h-full bg-primary transition-all duration-300"
+                  className="h-full bg-[#f95c4b] transition-all duration-300 rounded-full"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p className="text-sm text-muted-foreground text-center">
-                Uploading... {progress}%
+              <p className="text-xs text-center font-mono text-[#6e675e]">
+                Uploading original files... {progress}%
               </p>
             </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="flex justify-end gap-4 p-6 border-t-2 border-border">
-          <Button variant="outline" onClick={onClose} disabled={uploading} className="uppercase tracking-wider text-xs border-2">
+        <div className="flex items-center justify-end gap-3 p-6 border-t border-[#f5f1eb] bg-[#faf9f5]">
+          <Button
+            variant="outline"
+            onClick={onClose}
+            disabled={uploading}
+            className="h-11 px-5 border-[#e5dfd3] bg-white text-[#141414] hover:bg-[#f5f1eb] rounded-xl text-xs font-medium"
+          >
             Cancel
           </Button>
-          <Button 
-            onClick={handleUpload} 
+          <Button
+            onClick={handleUpload}
             disabled={files.length === 0 || uploading}
-            className="uppercase tracking-wider text-xs"
+            className="h-11 px-6 bg-[#f95c4b] hover:bg-[#e54b3a] text-white rounded-xl text-xs font-medium shadow-xs hover:shadow-md transition-all"
           >
             {uploading ? (
               <>

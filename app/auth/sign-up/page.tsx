@@ -1,18 +1,19 @@
 "use client"
 
-import { useState } from "react"
+import React, { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { Camera, ArrowLeft, Sparkles } from "lucide-react"
+import { ArrowLeft, Loader2, Eye, EyeOff, ShieldCheck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { PineconeLogo } from "@/components/pinecone-logo"
 import { createClient } from "@/lib/supabase/client"
 
 export default function SignUpPage() {
   const [displayName, setDisplayName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -23,7 +24,7 @@ export default function SignUpPage() {
     setLoading(true)
 
     const supabase = createClient()
-    const { error } = await supabase.auth.signUp({
+    const { error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -36,8 +37,8 @@ export default function SignUpPage() {
       },
     })
 
-    if (error) {
-      setError(error.message)
+    if (signUpError) {
+      setError(signUpError.message)
       setLoading(false)
       return
     }
@@ -46,122 +47,156 @@ export default function SignUpPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4 py-16 relative">
-      {/* Texture overlay */}
-      <div className="fixed inset-0 retro-texture pointer-events-none" />
-      
-      <div className="w-full max-w-md relative z-10">
-        {/* Back Link */}
-        <Link 
-          href="/" 
-          className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-8 transition-colors text-sm uppercase tracking-wide"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to home</span>
-        </Link>
-
-        {/* Header */}
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 border-2 border-primary/30 bg-card mb-6 polaroid-shadow" style={{ transform: 'rotate(-2deg)' }}>
-            <Camera className="w-9 h-9 text-primary" />
-          </div>
-          <h1 className="font-serif text-4xl md:text-5xl font-medium tracking-tight text-foreground italic">
-            Create Account
-          </h1>
-          <div className="flex items-center justify-center gap-3 mt-3">
-            <span className="w-8 h-px bg-border" />
-            <Sparkles className="w-4 h-4 text-accent" />
-            <span className="w-8 h-px bg-border" />
-          </div>
-          <p className="mt-4 text-muted-foreground">
-            Start creating and sharing photo albums
-          </p>
+    <main className="min-h-screen flex bg-[#faf9f5]">
+      {/* Left Column: Form */}
+      <section className="w-full lg:w-1/2 flex flex-col justify-between p-6 sm:p-12 lg:p-16">
+        <div>
+          <Link 
+            href="/" 
+            className="inline-flex items-center gap-2 text-xs font-mono uppercase font-semibold text-[#6e675e] hover:text-[#141414] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            Back to Home
+          </Link>
         </div>
 
-        {/* Form Card - Polaroid Style */}
-        <div className="bg-card border-2 border-border p-8 polaroid-shadow relative" style={{ transform: 'rotate(0.5deg)' }}>
-          <div className="mb-6 pb-6 border-b border-border">
-            <h2 className="font-serif text-xl font-medium text-foreground italic">Sign Up</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Fill in your details to get started
+        <div className="max-w-sm w-full mx-auto my-auto py-8">
+          <div className="text-center mb-8">
+            <PineconeLogo size="md" className="mx-auto mb-4" />
+            <h1 className="font-serif text-3xl font-medium tracking-tight text-[#141414]">
+              Create an Account
+            </h1>
+            <p className="mt-2 text-xs sm:text-sm text-[#6e675e]">
+              Set up your host account to start creating shared event vaults and printable invitations.
             </p>
           </div>
-          
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <FieldGroup className="gap-5">
-              <Field>
-                <FieldLabel htmlFor="displayName" className="text-sm font-medium text-foreground uppercase tracking-wide">
-                  Display Name
-                </FieldLabel>
-                <Input
-                  id="displayName"
-                  type="text"
-                  placeholder="Your name"
-                  value={displayName}
-                  onChange={(e) => setDisplayName(e.target.value)}
-                  required
-                  autoComplete="name"
-                  className="h-12 border-2 border-border bg-background focus:border-primary"
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="email" className="text-sm font-medium text-foreground uppercase tracking-wide">
-                  Email
-                </FieldLabel>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                  autoComplete="email"
-                  className="h-12 border-2 border-border bg-background focus:border-primary"
-                />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="password" className="text-sm font-medium text-foreground uppercase tracking-wide">
-                  Password
-                </FieldLabel>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="displayName" className="text-xs font-mono uppercase tracking-wider text-[#6e675e] font-semibold block mb-1.5">
+                Your Name or Host Title
+              </label>
+              <Input
+                id="displayName"
+                type="text"
+                placeholder="e.g. Maya Lin"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                required
+                disabled={loading}
+                className="h-12 rounded-xl border-[#e5dfd3] bg-[#faf9f5] focus:bg-white focus:border-[#f95c4b] text-sm text-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="email" className="text-xs font-mono uppercase tracking-wider text-[#6e675e] font-semibold block mb-1.5">
+                Email Address
+              </label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="maya@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                disabled={loading}
+                className="h-12 rounded-xl border-[#e5dfd3] bg-[#faf9f5] focus:bg-white focus:border-[#f95c4b] text-sm text-[#141414]"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="password" className="text-xs font-mono uppercase tracking-wider text-[#6e675e] font-semibold block mb-1.5">
+                Password
+              </label>
+              <div className="relative">
                 <Input
                   id="password"
-                  type="password"
-                  placeholder="Create a password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="At least 6 characters"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   minLength={6}
-                  autoComplete="new-password"
-                  className="h-12 border-2 border-border bg-background focus:border-primary"
+                  disabled={loading}
+                  className="h-12 pr-10 rounded-xl border-[#e5dfd3] bg-[#faf9f5] focus:bg-white focus:border-[#f95c4b] text-sm text-[#141414]"
                 />
-              </Field>
-            </FieldGroup>
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6e675e] hover:text-[#141414]"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4 text-[#f95c4b]" />}
+                </button>
+              </div>
+            </div>
 
             {error && (
-              <p className="text-sm text-destructive text-center py-2 bg-destructive/5 border border-destructive/20">{error}</p>
+              <p className="text-xs text-rose-600 bg-rose-50 border border-rose-200 p-3 rounded-xl">
+                {error}
+              </p>
             )}
 
             <Button 
               type="submit" 
-              className="w-full h-12 uppercase tracking-widest text-xs font-medium"
-              disabled={loading}
+              disabled={loading} 
+              className="w-full h-12 bg-[#f95c4b] hover:bg-[#e54b3a] text-white rounded-xl text-sm font-semibold shadow-xs hover:shadow-md transition-all mt-2"
             >
-              {loading ? "Creating account..." : "Create Account"}
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Creating Account...
+                </>
+              ) : (
+                "Create Host Account"
+              )}
             </Button>
+
+            <div className="text-center text-xs text-[#6e675e] pt-2">
+              Already have an account?{" "}
+              <Link href="/auth/login" className="text-[#f95c4b] font-semibold hover:underline underline-offset-2">
+                Sign In
+              </Link>
+            </div>
           </form>
-          
-          {/* Decorative corner */}
-          <div className="absolute -bottom-3 -left-3 w-8 h-8 bg-primary/10 border border-primary/20" style={{ transform: 'rotate(-8deg)' }} />
         </div>
 
-        {/* Sign In Prompt */}
-        <p className="mt-8 text-center text-sm text-muted-foreground">
-          Already have an account?{" "}
-          <Link href="/auth/login" className="text-primary hover:underline underline-offset-4 font-medium">
-            Sign in
-          </Link>
-        </p>
-      </div>
+        <div className="text-center text-[11px] text-[#8a847b] font-mono">
+          pinecone • collective memory vaults
+        </div>
+      </section>
+
+      {/* Right Column: Editorial Hero */}
+      <section className="hidden lg:flex lg:w-1/2 bg-[#000000] text-white p-16 flex-col justify-between relative overflow-hidden">
+        {/* Subtle radial glow */}
+        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#f95c4b]/20 to-transparent rounded-full blur-3xl pointer-events-none" />
+        
+        <div className="relative z-10 flex items-center justify-between">
+          <span className="text-xs font-mono uppercase tracking-widest text-[#f95c4b]">
+            Effortless Collective Albums
+          </span>
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-xs font-mono text-white">
+            <ShieldCheck className="w-3.5 h-3.5 text-[#f95c4b]" />
+            <span>Private &amp; Unindexed</span>
+          </div>
+        </div>
+
+        <div className="relative z-10 max-w-md my-auto">
+          <blockquote className="font-serif text-3xl font-medium leading-snug text-[#faf9f5]">
+            &ldquo;Every angle captured. No apps to download. Pristine uncompressed memories.&rdquo;
+          </blockquote>
+          <div className="mt-6 flex items-center gap-3">
+            <div className="w-8 h-0.5 bg-[#f95c4b]" />
+            <span className="text-xs font-mono uppercase tracking-widest text-[#e5dfd3]">
+              Set up in 10 seconds
+            </span>
+          </div>
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between text-xs text-white/50 font-mono">
+          <span>Printable Invitation Cards</span>
+          <span>Full-Resolution Photo Vault</span>
+        </div>
+      </section>
     </main>
   )
 }

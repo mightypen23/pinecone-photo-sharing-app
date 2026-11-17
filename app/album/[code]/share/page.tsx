@@ -31,7 +31,7 @@ export default async function ShareAlbumPage({ params }: ShareAlbumPageProps) {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4 py-16">
+    <main className="min-h-screen bg-[#faf8f5]">
       <ShareAlbumContent album={album} />
     </main>
   )

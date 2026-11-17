@@ -11,7 +11,7 @@ export default async function CreateAlbumPage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-4 py-16">
+    <main className="min-h-screen bg-[#faf8f5] flex flex-col items-center justify-center py-12">
       <CreateAlbumForm />
     </main>
   )

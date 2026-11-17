@@ -88,8 +88,9 @@ export default async function AlbumPage({ params }: AlbumPageProps) {
     }
   })
 
-  const enrichedPhotos = (photos || []).map(photo => ({
+  const enrichedPhotos = (photos || []).map((photo: any) => ({
     ...photo,
+    profiles: Array.isArray(photo.profiles) ? (photo.profiles[0] || null) : photo.profiles,
     likes_count: likeCounts[photo.id] || 0,
     is_liked: likedByUser.has(photo.id),
     is_favorited: favoritedSet.has(photo.id),
