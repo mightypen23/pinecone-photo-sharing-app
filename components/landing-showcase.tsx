@@ -1,187 +1,204 @@
 "use client"
 
-import React, { useState } from "react"
-import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { 
-  ArrowRight, 
-  Sparkles, 
-  Check, 
-  X,
-  AlertCircle,
-  FileQuestion,
-  Layers,
-  HardDrive
+import React from "react"
+import Image from "next/image"
+import {
+  Printer,
+  Camera,
+  Check,
+  Download,
+  Lock,
+  Smartphone,
+  Sparkles,
+  QrCode,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 export function LandingShowcase() {
-  const [testCode, setTestCode] = useState("")
-  const router = useRouter()
-
-  const handleJoinCode = (e: React.FormEvent) => {
-    e.preventDefault()
-    const clean = testCode.trim().toUpperCase()
-    if (clean) {
-      router.push(`/join?code=${clean}`)
-    } else {
-      router.push("/join")
-    }
-  }
-
-  const handleDemoClick = () => {
-    router.push("/join?code=NAPA24")
-  }
-
   return (
-    <section className="py-20 px-4 sm:px-6 relative">
+    <section id="how-it-works" className="py-16 sm:py-20 px-4 sm:px-6 relative bg-[#f5f1eb]/90 border-y border-[#e5dfd3]">
       <div className="max-w-6xl mx-auto">
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <span className="text-xs font-mono font-semibold uppercase tracking-widest text-[#f95c4b]">
-            The Problem We Solved
-          </span>
-          <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl font-medium tracking-tight text-[#141414] mt-2">
-            Why chasing guests for photos always fails.
+        {/* Minimal Section Header */}
+        <div className="text-center max-w-xl mx-auto mb-12">
+          <h2 className="font-serif text-3xl sm:text-4xl font-medium tracking-tight text-[#141414]">
+            Simple for hosts. Effortless for guests.
           </h2>
-          <p className="text-sm sm:text-base text-[#6e675e] mt-4 leading-relaxed">
-            From $350 disposable cameras to compressed group chat threads, traditional methods create friction and destroy image quality.
-          </p>
         </div>
 
-        {/* 4 Comparison Columns / Matrix */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
-          {/* Alternative 1: Disposable Cameras */}
-          <div className="bg-white rounded-3xl p-6 border border-[#e5dfd3] shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-rose-50 text-rose-600 font-semibold border border-rose-200">
-                  Outdated
+        {/* Visual 3-Step Storyboard — UI leads, minimal text */}
+        <div className="grid md:grid-cols-3 gap-6">
+          {/* Step 1: Visual Table Card Preview */}
+          <div className="bg-white rounded-3xl border border-[#e5dfd3] p-6 shadow-xs flex flex-col justify-between">
+            <div className="bg-[#faf9f5] rounded-2xl border border-[#e5dfd3] p-5 mb-6 flex flex-col items-center justify-center min-h-[200px]">
+              <div className="w-36 bg-white border-2 border-[#141414] rounded-2xl p-3.5 text-center shadow-md">
+                <p className="font-serif text-xs font-semibold text-[#141414] truncate">
+                  Our Celebration
+                </p>
+                <div className="my-2.5 mx-auto w-16 h-16 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] flex items-center justify-center">
+                  <QrCode className="w-10 h-10 text-[#141414]" />
+                </div>
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#141414] text-white text-[10px] font-semibold">
+                  <Printer className="w-3 h-3 text-[#f95c4b]" />
+                  Print
                 </span>
-                <span className="text-xs font-mono text-[#8a847b]">$350+ Total</span>
               </div>
-              <h3 className="font-serif text-lg font-semibold text-[#141414] mb-2">
-                Disposable Cameras
-              </h3>
-              <p className="text-xs text-[#6e675e] leading-relaxed">
-                $35 per table plus lab development fees. 3-week turnaround, 70% of photos end up pitch black or blurry, with zero digital sharing.
-              </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-[#f5f1eb] text-[11px] font-mono text-rose-600 flex items-center gap-1.5">
-              <X className="w-3.5 h-3.5 shrink-0" />
-              <span>Expensive &amp; low yield</span>
+
+            <div>
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#141414] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  1
+                </span>
+                <h3 className="font-serif text-xl font-medium text-[#141414]">
+                  Print your card
+                </h3>
+              </div>
+              <p className="text-sm text-[#57524b] pl-8.5">
+                Make an album in 10 seconds and put the QR card on tables.
+              </p>
             </div>
           </div>
 
-          {/* Alternative 2: WhatsApp & Chat Groups */}
-          <div className="bg-white rounded-3xl p-6 border border-[#e5dfd3] shadow-xs flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                  Quality Killer
-                </span>
-                <span className="text-xs font-mono text-[#8a847b]">~400 KB Files</span>
+          {/* Step 2: Visual Guest Phone Experience */}
+          <div className="bg-white rounded-3xl border border-[#e5dfd3] p-6 shadow-xs flex flex-col justify-between">
+            <div className="bg-[#faf9f5] rounded-2xl border border-[#e5dfd3] p-5 mb-6 flex flex-col items-center justify-center min-h-[200px]">
+              <div className="w-44 bg-[#141414] rounded-2xl p-3 text-white shadow-md">
+                <div className="flex items-center justify-between text-[10px] text-white/80 mb-2">
+                  <span className="flex items-center gap-1">
+                    <Camera className="w-3 h-3 text-[#f95c4b]" />
+                    Camera
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">
+                    No sign-up
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+                  <div className="relative h-16 rounded-lg overflow-hidden">
+                    <Image
+                      src="/images/gathering-bg.jpg"
+                      alt="Party guests smiling"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="relative h-16 rounded-lg overflow-hidden">
+                    <Image
+                      src="/images/login-bg.jpg"
+                      alt="Friends toasting"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
+                <div className="w-full py-1.5 rounded-lg bg-[#f95c4b] text-[#000000] text-[11px] font-bold flex items-center justify-center gap-1">
+                  <Check className="w-3 h-3 stroke-[2.5]" />
+                  2 Photos Added
+                </div>
               </div>
-              <h3 className="font-serif text-lg font-semibold text-[#141414] mb-2">
-                WhatsApp &amp; Group Chats
-              </h3>
-              <p className="text-xs text-[#6e675e] leading-relaxed">
-                Severe compression crushes your memories into pixelated thumbnails. EXIF timestamps are stripped, phone numbers exposed to strangers.
-              </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-[#f5f1eb] text-[11px] font-mono text-amber-700 flex items-center gap-1.5">
-              <X className="w-3.5 h-3.5 shrink-0" />
-              <span>70% compression loss</span>
+
+            <div>
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#141414] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  2
+                </span>
+                <h3 className="font-serif text-xl font-medium text-[#141414]">
+                  Guests scan &amp; drop
+                </h3>
+              </div>
+              <p className="text-sm text-[#57524b] pl-8.5">
+                They point their camera, pick photos, and tap upload.
+              </p>
             </div>
           </div>
 
-          {/* Alternative 3: Shared Google Drive / Dropbox */}
-          <div className="bg-white rounded-3xl p-6 border border-[#e5dfd3] shadow-xs flex flex-col justify-between">
+          {/* Step 3: Visual Shared Photo Wall */}
+          <div className="bg-white rounded-3xl border border-[#e5dfd3] p-6 shadow-xs flex flex-col justify-between">
+            <div className="bg-[#faf9f5] rounded-2xl border border-[#e5dfd3] p-5 mb-6 flex flex-col items-center justify-center min-h-[200px]">
+              <div className="w-full max-w-[210px] bg-white rounded-2xl border border-[#e5dfd3] p-3 shadow-md">
+                <div className="grid grid-cols-3 gap-1.5 mb-2.5">
+                  <div className="relative aspect-square rounded-md overflow-hidden col-span-2 row-span-2">
+                    <Image
+                      src="/images/login-bg.jpg"
+                      alt="Shared celebration photo"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="relative aspect-square rounded-md overflow-hidden">
+                    <Image
+                      src="/images/gathering-bg.jpg"
+                      alt="Shared candid photo"
+                      fill
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="aspect-square rounded-md bg-[#f2ece1] flex items-center justify-center text-[11px] font-bold text-[#141414]">
+                    +48
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2 border-t border-[#f2ece1]">
+                  <span className="text-[10px] font-medium text-[#57524b]">Full quality</span>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#141414] text-white text-[10px] font-semibold">
+                    <Download className="w-3 h-3 text-[#f95c4b]" />
+                    Save All
+                  </span>
+                </div>
+              </div>
+            </div>
+
             <div>
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 font-semibold border border-amber-200">
-                  High Friction
+              <div className="flex items-center gap-2.5 mb-1.5">
+                <span className="w-6 h-6 rounded-full bg-[#141414] text-white text-xs font-bold flex items-center justify-center shrink-0">
+                  3
                 </span>
-                <span className="text-xs font-mono text-[#8a847b]">15% Upload Rate</span>
+                <h3 className="font-serif text-xl font-medium text-[#141414]">
+                  Keep every memory
+                </h3>
               </div>
-              <h3 className="font-serif text-lg font-semibold text-[#141414] mb-2">
-                Shared Cloud Folders
-              </h3>
-              <p className="text-xs text-[#6e675e] leading-relaxed">
-                &ldquo;Please log in with Google to continue&rdquo; stops 85% of guests dead in their tracks. Complex permissions kill spontaneous contributions.
+              <p className="text-sm text-[#57524b] pl-8.5">
+                Watch photos arrive live and save them all in one click.
               </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-[#f5f1eb] text-[11px] font-mono text-amber-700 flex items-center gap-1.5">
-              <X className="w-3.5 h-3.5 shrink-0" />
-              <span>Account walls stop guests</span>
-            </div>
-          </div>
-
-          {/* Solution: Pinecone Event Vault */}
-          <div className="bg-[#000000] text-white rounded-3xl p-6 border border-[#141414] shadow-xl flex flex-col justify-between relative overflow-hidden">
-            {/* Subtle Coral Glow */}
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-[#f95c4b]/20 to-transparent rounded-full blur-xl pointer-events-none" />
-
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-[10px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-md bg-[#f95c4b]/20 text-[#f95c4b] font-semibold border border-[#f95c4b]/30">
-                  The Standard
-                </span>
-                <span className="text-xs font-mono text-white/70">Lossless</span>
-              </div>
-              <h3 className="font-serif text-lg font-semibold text-white mb-2">
-                Pinecone Vault
-              </h3>
-              <p className="text-xs text-[#e5dfd3] leading-relaxed">
-                Table QR card scanned in 10 seconds. No apps, no accounts. 100% full-sensor RAW resolution preserved, with a 1-click master ZIP archive for the host.
-              </p>
-            </div>
-            <div className="mt-6 pt-4 border-t border-white/10 text-[11px] font-mono text-[#f95c4b] flex items-center gap-1.5 relative z-10">
-              <Check className="w-3.5 h-3.5 shrink-0" />
-              <span>Zero friction • 88% upload rate</span>
             </div>
           </div>
         </div>
 
-        {/* Interactive Quick-Join & Demo Bar */}
-        <div className="bg-white rounded-3xl border border-[#e5dfd3] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="max-w-md text-left">
-            <div className="flex items-center gap-2 mb-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#f95c4b] animate-pulse" />
-              <span className="text-xs font-mono uppercase tracking-wider text-[#141414] font-semibold">
-                Test the Guest Experience
-              </span>
+        {/* Scannable Reassurance Strip — replaces walls of feature text */}
+        <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="bg-white rounded-2xl border border-[#e5dfd3] px-4 py-3.5 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] flex items-center justify-center shrink-0">
+              <Smartphone className="w-4 h-4 text-[#c83728]" />
             </div>
-            <p className="text-xs sm:text-sm text-[#6e675e] leading-relaxed">
-              Have an invitation code from an event? Enter it below to experience the guest upload vault directly:
-            </p>
+            <span className="text-xs sm:text-sm font-semibold text-[#141414]">
+              No app to install
+            </span>
           </div>
 
-          <form onSubmit={handleJoinCode} className="w-full md:w-auto flex flex-col sm:flex-row items-center gap-2.5">
-            <input
-              type="text"
-              value={testCode}
-              onChange={(e) => setTestCode(e.target.value.toUpperCase())}
-              placeholder="e.g. NAPA24"
-              maxLength={6}
-              className="w-full sm:w-44 h-12 px-4 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] font-mono text-sm tracking-widest uppercase font-semibold text-[#141414] placeholder:text-[#8a847b] focus:outline-none focus:border-[#f95c4b] transition-colors"
-            />
-            <Button 
-              type="submit" 
-              className="w-full sm:w-auto h-12 px-6 bg-[#000000] hover:bg-[#141414] text-white rounded-xl text-xs font-semibold whitespace-nowrap shadow-xs hover:shadow-md transition-all"
-            >
-              Enter Vault
-              <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={handleDemoClick}
-              className="w-full sm:w-auto h-12 px-4 text-xs font-mono border-[#e5dfd3] bg-[#faf9f5] hover:bg-[#e5dfd3]/50 text-[#6e675e] hover:text-[#141414] rounded-xl whitespace-nowrap"
-            >
-              Try Demo: NAPA24
-            </Button>
-          </form>
+          <div className="bg-white rounded-2xl border border-[#e5dfd3] px-4 py-3.5 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 text-[#c83728]" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-[#141414]">
+              Sharp, original photos
+            </span>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#e5dfd3] px-4 py-3.5 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] flex items-center justify-center shrink-0">
+              <Lock className="w-4 h-4 text-[#c83728]" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-[#141414]">
+              Private by event code
+            </span>
+          </div>
+
+          <div className="bg-white rounded-2xl border border-[#e5dfd3] px-4 py-3.5 flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#faf9f5] border border-[#e5dfd3] flex items-center justify-center shrink-0">
+              <Download className="w-4 h-4 text-[#c83728]" />
+            </div>
+            <span className="text-xs sm:text-sm font-semibold text-[#141414]">
+              1-click download all
+            </span>
+          </div>
         </div>
       </div>
     </section>

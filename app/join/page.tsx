@@ -323,7 +323,7 @@ function JoinAlbumContent() {
             <Button
               variant="outline"
               onClick={closeScanner}
-              className="w-full h-11 border-white/20 text-white hover:bg-white/10 rounded-xl text-xs"
+              className="w-full h-11 border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white rounded-xl text-xs"
             >
               Cancel Scan
             </Button>
