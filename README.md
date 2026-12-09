@@ -1,4 +1,10 @@
 # pinecone-photo-sharing-app
+This is an event photo POV sharing web app.
+Features: 
+-live album sharing
+-QR-code and code sharing to joing albums
+-Quality preserved media download and sharing cia .zip file
+
 
 This is a [Next.js](https://nextjs.org) project.
 
